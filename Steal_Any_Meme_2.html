@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- PWA / App -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Steal Any Meme 2" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
   <title>sam.gg - Steal Any Meme 2 Companion</title>
   <!-- Tailwind is enhancement only now: deferred, never blocks first paint.
        If it fails / is slow, the critical CSS below still renders the page. -->
@@ -215,8 +224,50 @@
       box-shadow: 0 0 45px 14px rgba(255, 215, 64, 0.45);
     }
   </style>
+
+  <style>
+    @keyframes ownerIntroPop { 0%{transform:scale(.7);opacity:0} 60%{transform:scale(1.06);opacity:1} 100%{transform:scale(1);opacity:1} }
+    @keyframes ownerIntroFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes ownerIntroTwinkle { 0%,100%{opacity:.3;transform:scale(.8)} 50%{opacity:1;transform:scale(1.2)} }
+    @keyframes ownerIntroGlow { 0%,100%{box-shadow:0 0 30px rgba(250,204,21,.45)} 50%{box-shadow:0 0 55px rgba(250,204,21,.8)} }
+    #owner-intro .intro-card{animation:ownerIntroPop .55s ease both}
+    #owner-intro .intro-icon{animation:ownerIntroFloat 3s ease-in-out infinite, ownerIntroGlow 2.4s ease-in-out infinite}
+    #owner-intro .star{animation:ownerIntroTwinkle 2s ease-in-out infinite}
+  </style>
 </head>
 <body class="select-none pb-28">
+
+  <!-- Owner Intro — only for CtrlVoid -->
+  <div id="owner-intro" style="display:none;position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0d0620 0%,#1b0b38 45%,#2a1060 100%);align-items:center;justify-content:center;padding:20px;overflow:hidden">
+    <div style="position:absolute;inset:0;pointer-events:none">
+      <span class="star" style="position:absolute;left:12%;top:14%;font-size:18px">✦</span>
+      <span class="star" style="position:absolute;left:82%;top:10%;font-size:22px;animation-delay:.4s">★</span>
+      <span class="star" style="position:absolute;left:70%;top:28%;font-size:14px;animation-delay:.8s">✦</span>
+      <span class="star" style="position:absolute;left:20%;top:38%;font-size:14px;animation-delay:1.1s">★</span>
+      <span class="star" style="position:absolute;left:88%;top:48%;font-size:16px;animation-delay:.6s">✦</span>
+      <span style="position:absolute;right:10%;top:8%;font-size:34px">🌙</span>
+      <span style="position:absolute;left:8%;bottom:8%;font-size:26px;opacity:.7">☁️</span>
+      <span style="position:absolute;right:6%;bottom:12%;font-size:26px;opacity:.7">☁️</span>
+    </div>
+    <div class="intro-card" style="position:relative;text-align:center;max-width:380px;width:100%">
+      <img class="intro-icon" src="/icon-512.png" alt="Steal Any Meme 2" style="width:130px;height:130px;border-radius:32px;border:3px solid #facc15;object-fit:cover;margin:0 auto" onerror="this.style.display='none'" />
+      <div style="margin-top:14px;display:inline-block;background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.5);color:#facc15;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800">👑 OWNER</div>
+      <h2 style="margin:12px 0 0;color:#fff;font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1.1">WELCOME BACK,<br/>CtrlVoid</h2>
+      <p style="margin:8px 0 0;color:rgba(255,255,255,.75);font-size:13px;line-height:1.5">Owner of <b style="color:#fff">Steal Any Meme 2</b> • sam.gg<br/>Your vault • Your updates • Your app</p>
+      <div style="margin:14px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <span style="background:rgba(255,255,255,.1);border-radius:999px;padding:6px 10px;font-size:11px;color:#fff">📦 Vault</span>
+        <span style="background:rgba(255,255,255,.1);border-radius:999px;padding:6px 10px;font-size:11px;color:#fff">📣 Update Logs</span>
+        <span style="background:rgba(255,255,255,.1);border-radius:999px;padding:6px 10px;font-size:11px;color:#fff">👑 Owner Only</span>
+      </div>
+      <button onclick="closeOwnerIntro()" style="margin-top:18px;width:100%;background:#facc15;color:#000;border:none;border-radius:14px;padding:14px;font-weight:900;font-size:15px">▶ Enter App</button>
+      <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;color:rgba(255,255,255,.65);font-size:12px;cursor:pointer"><input id="owner-intro-skip" type="checkbox" /> Don&apos;t show this intro again</label>
+      <button onclick="closeOwnerIntro()" style="margin-top:8px;background:none;border:none;color:rgba(255,255,255,.5);font-size:12px;text-decoration:underline">Skip →</button>
+    </div>
+  </div>
+
+  <button id="install-app-btn" onclick="installApp()" style="display:none;position:fixed;right:12px;bottom:88px;z-index:9998;background:#fff;color:#000;border:none;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35)">📲 Install App</button>
+  <div id="install-app-hint" style="display:none;position:fixed;left:12px;right:12px;bottom:88px;z-index:9998;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.4">📲 Install this app: tap <b>⋮ → Add to Home screen</b> (Android) or <b>Share → Add to Home Screen</b> (iPhone).</div>
+
   <div id="boot-error"></div>
 
   <!-- Toast Notification Banner -->
@@ -784,6 +835,7 @@
       <p id="profile-owner-badge" class="hidden mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-bold text-amber-300">👑 Owner</p>
       <p id="profile-email" class="text-[11px] text-white/70 mt-1"></p>
       <p id="profile-id" class="text-[11px] font-mono text-emerald-300 mt-0.5"></p>
+      <button id="owner-intro-btn" onclick="replayOwnerIntro()" class="hidden w-full mb-2 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-extrabold">▶ Play Owner Intro</button>
       <div class="mt-4 flex gap-2">
         <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
         <button onclick="logoutRobloxAccount()" class="flex-1 py-2.5 rounded-xl bg-rose-500/85 hover:bg-rose-500 text-white text-xs font-extrabold">Sign out</button>
@@ -1196,10 +1248,12 @@
       if (id) id.textContent = currentUser.id ? ('Account ID: #' + currentUser.id) : '';
       if (em) em.textContent = currentUser.email ? ('📧 ' + currentUser.email) : ('👤 ' + (currentUser.username || ''));
       if (badge) badge.classList.toggle('hidden', !currentUser.isOwner);
+      var introBtn = document.getElementById('owner-intro-btn'); if (introBtn) introBtn.classList.toggle('hidden', !currentUser.isOwner);
       if (btnText) btnText.textContent = currentUser.username || currentUser.email || 'Account';
       if (btnIcon) btnIcon.classList.add('hidden');
       if (btnAvatar) { btnAvatar.classList.add('hidden'); btnAvatar.removeAttribute('src'); }
       if (drawerLabel) drawerLabel.textContent = currentUser.username || currentUser.email || 'Account';
+      var introBtn = document.getElementById('owner-intro-btn'); if (introBtn) introBtn.classList.toggle('hidden', !currentUser.isOwner);
       refreshUpdatePermissions();
     }
 
@@ -1220,6 +1274,7 @@
         }
         if (data && data.user) {
           currentUser = data.user;
+          showOwnerIntro(); // owner intro on session restore
           showRobloxProfile();
           refreshUpdatePermissions();
 
@@ -1970,6 +2025,7 @@
       try { localStorage.setItem('sam2-user', JSON.stringify(user)); if (user.email) localStorage.setItem('sam2-email', user.email); } catch (_) {}
       showRobloxProfile(); closeAllModals(); playPopTone();
       showToast(isNew ? '✅ Account created & saved — signed in!' : '✅ Signed in — saved!');
+      showOwnerIntro();
     }
     async function loginWithEmail() {
       const raw = (document.getElementById('login-email-input')?.value || '').trim();
@@ -2020,6 +2076,27 @@
     document.getElementById('login-password-input')?.addEventListener('keydown', function(e){ if (e.key === 'Enter') loginWithEmail(); });
     document.getElementById('login-email-input')?.addEventListener('keydown', function(e){ if (e.key === 'Enter') loginWithEmail(); });
     try { const _se = localStorage.getItem('sam2-email') || (JSON.parse(localStorage.getItem('sam2-user')||'null')||{}).username || ''; if (_se) { const _ei=document.getElementById('login-email-input'); if (_ei) _ei.value=_se; } } catch(_){}
+
+    // ---- Owner Intro — only for CtrlVoid (isOwner) ----
+    function showOwnerIntro(force) {
+      try {
+        if (!currentUser || !currentUser.isOwner) return;
+        if (!force && localStorage.getItem('sam2-owner-intro-off') === '1') return;
+        if (window.__ownerIntroShown && !force) return;
+        window.__ownerIntroShown = true;
+        var el = document.getElementById('owner-intro'); if (!el) return;
+        el.style.display = 'flex';
+        try { playPopTone(); } catch (_) {}
+      } catch (_) {}
+    }
+    function closeOwnerIntro() {
+      try {
+        var cb = document.getElementById('owner-intro-skip');
+        if (cb && cb.checked) localStorage.setItem('sam2-owner-intro-off', '1');
+        var el = document.getElementById('owner-intro'); if (el) el.style.display = 'none';
+      } catch (_) {}
+    }
+    function replayOwnerIntro() { closeAllModals(); showOwnerIntro(true); }
     window.__sam2Booted = true;
     // Restore the real Roblox OAuth session on every page load.
     try { initRobloxSession(); } catch (e) { console.warn(e); }
@@ -2028,76 +2105,98 @@
     setInterval(function(){ try { loadHomeGameInfo(); } catch (e) {} }, 60000);
 
 </script>
-<script>
-  (function() {
-    const CURRENT_APP_VERSION = '2.0.0';
-    const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Dragonreward09/Steal-Any-Meme-2/main/app-update.json';
-    const APK_DOWNLOAD_URL = 'https://github.com/Dragonreward09/Steal-Any-Meme-2/raw/refs/heads/main/Steal_Any_Meme_2.apk';
-    const CHECK_INTERVAL_MS = 30 * 60 * 1000;
-    let lastCheckAt = 0;
-    let displayedReleaseTag = '';
 
-    function parseVersion(version) {
-      const match = String(version || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/i);
-      return match ? match.slice(1).map(Number) : null;
-    }
-
-    function isNewerVersion(candidate, current) {
-      const latest = parseVersion(candidate);
-      const installed = parseVersion(current);
-      if (!latest || !installed) return false;
-      for (let i = 0; i < latest.length; i++) {
-        if (latest[i] !== installed[i]) return latest[i] > installed[i];
+  <script>
+    // PWA: register service worker + Install App button (only on http/https, not file://)
+    (function(){
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var btn = document.getElementById('install-app-btn');
+      var hint = document.getElementById('install-app-hint');
+      window.__deferredInstall = null;
+      window.installApp = function(){
+        if (window.__deferredInstall) { window.__deferredInstall.prompt(); window.__deferredInstall.userChoice.then(function(){ window.__deferredInstall=null; if(btn) btn.style.display='none'; }); }
+        else if (hint) { hint.style.display='block'; setTimeout(function(){ hint.style.display='none'; }, 6000); }
+      };
+      window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__deferredInstall=e; if(!isStandalone && btn) btn.style.display='block'; });
+      window.addEventListener('appinstalled', function(){ if(btn) btn.style.display='none'; });
+      if (!isStandalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.__deferredInstall) {
+        // iOS has no beforeinstallprompt — show the hint once
+        setTimeout(function(){ if(hint) hint.style.display='block'; }, 2500);
       }
-      return false;
-    }
+      if ('serviceWorker' in navigator && (location.protocol==='http:'||location.protocol==='https:')) {
+        window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+      }
+    })();
+  </script>
+  <script>
+    (function() {
+      const CURRENT_APP_VERSION = '2.1.0';
+      const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Dragonreward09/Steal-Any-Meme-2/main/app-update.json';
+      const APK_DOWNLOAD_URL = 'https://github.com/Dragonreward09/Steal-Any-Meme-2/raw/refs/heads/main/Steal_Any_Meme_2.apk';
+      const CHECK_INTERVAL_MS = 30 * 60 * 1000;
+      let lastCheckAt = 0;
+      let displayedUpdateVersion = '';
 
-    function wasDismissed(tag) {
-      try {
-        return sessionStorage.getItem('sam2-dismissed-update') === tag;
-      } catch (error) {
-        console.warn('Could not read update preference:', error);
+      function parseVersion(version) {
+        const match = String(version || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/i);
+        return match ? match.slice(1).map(Number) : null;
+      }
+
+      function isNewerVersion(candidate, current) {
+        const latest = parseVersion(candidate);
+        const installed = parseVersion(current);
+        if (!latest || !installed) return false;
+        for (let i = 0; i < latest.length; i++) {
+          if (latest[i] !== installed[i]) return latest[i] > installed[i];
+        }
         return false;
       }
-    }
 
-    window.dismissAppUpdate = function() {
-      try {
-        sessionStorage.setItem('sam2-dismissed-update', displayedReleaseTag);
-      } catch (error) {
-        console.warn('Could not save update preference:', error);
+      function wasDismissed(version) {
+        try {
+          return sessionStorage.getItem('sam2-dismissed-update') === version;
+        } catch (error) {
+          console.warn('Could not read update preference:', error);
+          return false;
+        }
       }
-      document.getElementById('app-update-modal').classList.replace('flex', 'hidden');
-    };
 
-    async function checkForAppUpdate() {
-      if (Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return;
-      lastCheckAt = Date.now();
-      try {
-        const response = await fetch(UPDATE_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+      window.dismissAppUpdate = function() {
+        try {
+          sessionStorage.setItem('sam2-dismissed-update', displayedUpdateVersion);
+        } catch (error) {
+          console.warn('Could not save update preference:', error);
+        }
+        document.getElementById('app-update-modal').classList.replace('flex', 'hidden');
+      };
 
-        const update = await response.json();
-        const tag = String(update.version || '');
-        if (!isNewerVersion(tag, CURRENT_APP_VERSION) || wasDismissed(tag) || displayedReleaseTag === tag) return;
+      async function checkForAppUpdate() {
+        if (Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return;
+        lastCheckAt = Date.now();
+        try {
+          const response = await fetch(UPDATE_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' });
+          if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+          const update = await response.json();
+          const version = String(update.version || '');
+          if (!isNewerVersion(version, CURRENT_APP_VERSION) || wasDismissed(version) || displayedUpdateVersion === version) return;
 
-        displayedReleaseTag = tag;
-        document.getElementById('app-update-version').textContent = 'Version ' + tag.replace(/^v/i, '');
-        document.getElementById('app-update-notes').textContent = String(update.notes || 'Install the latest version to get the newest improvements.');
-        document.getElementById('app-update-download').href = APK_DOWNLOAD_URL;
-        document.getElementById('app-update-modal').classList.replace('hidden', 'flex');
-      } catch (error) {
-        console.warn('Could not check for app updates:', error);
+          displayedUpdateVersion = version;
+          document.getElementById('app-update-version').textContent = 'Version ' + version.replace(/^v/i, '');
+          document.getElementById('app-update-notes').textContent = String(update.notes || 'Install the latest version to get the newest improvements.');
+          document.getElementById('app-update-download').href = APK_DOWNLOAD_URL;
+          document.getElementById('app-update-modal').classList.replace('hidden', 'flex');
+        } catch (error) {
+          console.warn('Could not check for app updates:', error);
+        }
       }
-    }
 
-    window.addEventListener('load', function() {
-      setTimeout(checkForAppUpdate, 1500);
-    });
-    document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'visible') checkForAppUpdate();
-    });
-  })();
-</script>
+      window.addEventListener('load', function() {
+        setTimeout(checkForAppUpdate, 1500);
+      });
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') checkForAppUpdate();
+      });
+    })();
+  </script>
 </body>
 </html>

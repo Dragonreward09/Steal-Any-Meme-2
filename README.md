@@ -1,6 +1,6 @@
 # Steal Any Meme 2
 
-The app checks `app-update.json` for a newer `MAJOR.MINOR.PATCH` version. **Update now** opens the APK download; Android then asks the user to confirm installation.
+Current release: **2.1.0**. The app checks `app-update.json` for a newer `MAJOR.MINOR.PATCH` version. **Update now** opens the APK download; Android then asks the user to confirm installation.
 
 ## Publishing an app update
 
@@ -8,4 +8,4 @@ The app checks `app-update.json` for a newer `MAJOR.MINOR.PATCH` version. **Upda
 2. Build the APK and sign it with the same private release key.
 3. Replace `Steal_Any_Meme_2.apk`, then update `app-update.json` with the new version and notes.
 
-Keep the release signing key private and backed up. Version 2.0.0 uses a new signing key, so users of the earlier APK must uninstall it before installing this version.
+Keep the release signing key private and backed up. Version 2.0.0 uses a new signing key, so users of releases older than 2.0.0 must uninstall the previous app before installing it.
