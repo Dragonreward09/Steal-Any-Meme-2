@@ -2,16 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="theme-color" content="#1b0b38" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- PWA / App -->
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Steal Any Meme 2" />
-  <link rel="apple-touch-icon" href="/icon-180.png" />
-  <link rel="icon" type="image/png" href="/icon-192.png" />
   <title>sam.gg - Steal Any Meme 2 Companion</title>
   <!-- Tailwind is enhancement only now: deferred, never blocks first paint.
        If it fails / is slow, the critical CSS below still renders the page. -->
@@ -19,7 +11,7 @@
   <style id="critical-css">
     /* Critical fallback: page must render even if Tailwind CDN / Fonts fail */
     html,body{margin:0;padding:0}
-    body{min-height:100vh;background:linear-gradient(180deg,#98dff8 0%,#a5e6f4 35%,#b2ecd7 75%,#bfeec7 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+    body{min-height:100vh;background:#0b0618 url('/bg-cherry.jpg') center/cover fixed;color:#fff;font-family:system-ui,-apple-system,sans-serif}
     #boot-error{display:none;position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#b91c1c;color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4;white-space:pre-wrap}
     .modal-overlay{display:none}
     .modal-overlay.flex{display:flex}
@@ -56,7 +48,7 @@
       padding: 0;
       min-height: 100vh;
       /* Exact soft sky-blue to mint-green vertical gradient from screenshot */
-      background: linear-gradient(180deg, #98dff8 0%, #a5e6f4 35%, #b2ecd7 75%, #bfeec7 100%);
+      background:#0b0618 url('/bg-cherry.jpg') center/cover fixed;
       background-attachment: fixed;
       color: #ffffff;
       overflow-x: hidden;
@@ -137,7 +129,7 @@
       transform: scale(0.97);
     }
 
-    /* 3D Action Tiles (Games, Chat, Trade) */
+    /* 3D Action Tiles (Games, Server, Trade) */
     .tile-green {
       background: linear-gradient(180deg, #74d14c 0%, #5bb836 100%);
       box-shadow: 0 5px 0 #3f8f21, 0 10px 18px rgba(63, 143, 33, 0.26);
@@ -234,8 +226,13 @@
     #owner-intro .intro-icon{animation:ownerIntroFloat 3s ease-in-out infinite, ownerIntroGlow 2.4s ease-in-out infinite}
     #owner-intro .star{animation:ownerIntroTwinkle 2s ease-in-out infinite}
   </style>
+<style>html{background:#0b0618} body{background:#0b0618 url("/bg-cherry.jpg") center/cover fixed !important}</style>
 </head>
 <body class="select-none pb-28">
+  <img id="bg-img" src="/bg-cherry.jpg" alt="" onerror="this.style.display='none'" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none" />
+
+  <div id="bg-overlay" style="position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,5,30,.45),rgba(10,5,30,.55));pointer-events:none"></div>
+
 
   <!-- Owner Intro — only for CtrlVoid -->
   <div id="owner-intro" style="display:none;position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0d0620 0%,#1b0b38 45%,#2a1060 100%);align-items:center;justify-content:center;padding:20px;overflow:hidden">
@@ -264,9 +261,6 @@
       <button onclick="closeOwnerIntro()" style="margin-top:8px;background:none;border:none;color:rgba(255,255,255,.5);font-size:12px;text-decoration:underline">Skip →</button>
     </div>
   </div>
-
-  <button id="install-app-btn" onclick="installApp()" style="display:none;position:fixed;right:12px;bottom:88px;z-index:9998;background:#fff;color:#000;border:none;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35)">📲 Install App</button>
-  <div id="install-app-hint" style="display:none;position:fixed;left:12px;right:12px;bottom:88px;z-index:9998;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.4">📲 Install this app: tap <b>⋮ → Add to Home screen</b> (Android) or <b>Share → Add to Home Screen</b> (iPhone).</div>
 
   <div id="boot-error"></div>
 
@@ -304,7 +298,7 @@
       </a>
 
       <!-- Roblox account login -->
-      <button id="roblox-login-button" onclick="handleLoginButtonClick(event)" class="roblox-blue-btn h-11 w-11 rounded-2xl flex items-center justify-center gap-1 text-white font-extrabold text-xs shrink-0" aria-label="Login" title="Login">
+      <button id="roblox-login-button" onclick="handleLoginButtonClick(event)" class="roblox-blue-btn h-11 w-11 rounded-2xl flex items-center justify-center gap-1 text-white font-extrabold text-xs shrink-0" aria-label="Login with Roblox" title="Login with Roblox">
         <img id="login-btn-avatar" class="hidden w-6 h-6 rounded-full object-cover" alt="" />
         <svg id="login-btn-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5.16 0 .16 18.93 18.84 24 23.84 5.07 5.16 0Zm8.86 15.21-5.23-1.43 1.42-5.23 5.23 1.43-1.42 5.23Z"/></svg>
         <span id="login-btn-text" class="sr-only">Roblox Login</span>
@@ -521,7 +515,7 @@
         </section>
       </main>
 
-      <!-- SECONDARY TAB VIEWS (Hidden by default, shown when user taps Games, Chat, Update Log, Clans, or Contest) -->
+      <!-- SECONDARY TAB VIEWS (Hidden by default, shown when user taps Games, Server, Update Log, Clans, or Contest) -->
 
       <!-- VIEW: GAMES / MINI-GAMES & VIP SERVERS -->
       <section id="view-games" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3.5">
@@ -578,53 +572,45 @@
         </div>
       </section>
 
-      <!-- VIEW: LIVE CHAT -->
-      <section id="view-chat" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 flex flex-col">
-        <div class="flex items-center justify-between mb-3">
+      
+      <!-- VIEW: DISCORD-LIKE SERVER -->
+      <section id="view-server" class="hidden main-glass-card rounded-[28px] p-0 relative z-20 overflow-hidden">
+        <div class="flex items-center justify-between px-3 py-2.5 bg-[#1e1f22]/90 border-b border-white/10">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <h2 class="text-base font-extrabold text-white">Global Meme Chat (1,428 Online)</h2>
+            <img src="/icon-512.png" onerror="this.style.display='none'" style="width:28px;height:28px;border-radius:8px" />
+            <div><div class="text-sm font-extrabold text-white leading-none">Steal Any Meme 2</div><div class="text-[10px] text-emerald-300">● <span id="server-online">Online</span> • Discord-style Server</div></div>
           </div>
           <button onclick="switchTab('home')" class="glass-btn px-3 py-1 rounded-xl text-xs font-bold">← Home</button>
         </div>
-
-        <div id="chat-messages" class="h-64 overflow-y-auto space-y-2.5 pr-1 mb-3">
-          <div class="rounded-2xl bg-slate-900/40 border border-white/15 p-2.5">
-            <div class="flex items-center justify-between text-[11px] mb-0.5">
-              <span class="font-bold text-amber-300">@DogeStealer99</span>
-              <span class="text-white/50">Just now</span>
-            </div>
-            <p class="text-xs text-white/95">BRO Mythic GigaChad Meme just spawned in Vault #2!! Hurry!!</p>
+        <div class="flex" style="height:430px">
+          <div class="w-[132px] shrink-0 bg-[#1e1f22]/90 border-r border-white/10 p-2 flex flex-col">
+            <div class="text-[10px] font-bold tracking-wider text-white/50 px-1 mb-1">TEXT CHANNELS</div>
+            <div id="server-channels" class="flex-1 overflow-y-auto space-y-1"></div>
+            <input id="new-channel-input" placeholder="+ new channel" class="mt-2 w-full px-2 py-1.5 rounded-lg bg-black/40 text-[11px] text-white placeholder-white/50 outline-none" onkeydown="if(event.key==='Enter') createServerChannel()" />
+            <button onclick="createServerChannel()" class="mt-1 w-full py-1.5 rounded-lg bg-indigo-500 text-[11px] font-bold">+ Create Channel</button>
+            <p class="text-[10px] text-white/40 mt-1 px-1">Owner can delete a channel.</p>
           </div>
-          <div class="rounded-2xl bg-slate-900/40 border border-white/15 p-2.5">
-            <div class="flex items-center justify-between text-[11px] mb-0.5">
-              <span class="font-bold text-sky-300">@SkibidiVaultKing</span>
-              <span class="text-white/50">1m ago</span>
+          <div class="flex-1 flex flex-col min-w-0 bg-[#313338]/95">
+            <div class="px-3 py-2 border-b border-black/30 flex items-center justify-between">
+              <div class="text-sm font-bold text-white truncate"># <span id="server-channel-name">general</span></div>
+              <div class="text-[10px] text-white/50 truncate" id="server-channel-topic"></div>
             </div>
-            <p class="text-xs text-white/95">Trading Giant Rainbow Trollface for 2x Golden Pepe + adds</p>
-          </div>
-          <div class="rounded-2xl bg-slate-900/40 border border-white/15 p-2.5">
-            <div class="flex items-center justify-between text-[11px] mb-0.5">
-              <span class="font-bold text-emerald-300">@MemeLord_YT</span>
-              <span class="text-white/50">2m ago</span>
-            </div>
-            <p class="text-xs text-white/95">Use code <span class="font-mono bg-white/15 px-1.5 py-0.5 rounded text-amber-200">STEAL2026</span> for free Lockpick Boosters!</p>
+            <div id="server-messages" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+            <form onsubmit="sendServerMessage(event)" class="p-2 flex items-center gap-2">
+              <input id="server-input" type="text" maxlength="500" placeholder="Message #general" class="flex-1 h-10 px-3 rounded-xl bg-[#383a40] border border-black/30 text-xs text-white placeholder-white/50 outline-none" />
+              <button type="submit" class="h-10 px-4 rounded-xl bg-indigo-500 text-xs font-bold">Send</button>
+            </form>
           </div>
         </div>
-
-        <form onsubmit="sendChatMessage(event)" class="flex items-center gap-2">
-          <input id="chat-input" type="text" placeholder="Say something to meme thieves..." class="flex-1 h-10 px-3.5 rounded-xl bg-slate-900/45 border border-white/25 text-xs text-white placeholder-white/65 focus:outline-none" />
-          <button type="submit" class="roblox-blue-btn h-10 px-4 rounded-xl text-xs font-bold">Send</button>
-        </form>
       </section>
 
-      <!-- VIEW: UPDATE LOG -->
+<!-- VIEW: UPDATE LOG -->
       <section id="view-updates" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3">
         <div class="flex items-center justify-between">
           <div><h2 class="text-lg font-extrabold text-white">📢 Update Log</h2><p class="text-xs text-white/80">Latest Steal Any Meme 2 announcements</p></div>
           <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
         </div>
-        <div id="update-admin-status" class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-xs text-white/80">Sign in. Only @CtrlVoid_6 can publish Update Logs.</div>
+        <div id="update-admin-status" class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-xs text-white/80">Sign in with Roblox. Only @CtrlVoid_6 can publish Update Logs.</div>
         <div id="update-admin-panel" class="hidden rounded-2xl bg-slate-900/45 border border-emerald-300/30 p-3 space-y-2">
           <div class="text-sm font-extrabold text-emerald-200">Admin — Add an update</div>
           <input id="update-title" maxlength="100" placeholder="Update title" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/60">
@@ -732,16 +718,13 @@
         </div>
         <span id="nav-label-games" class="text-[11px] font-semibold">Games</span>
       </button>
-
-      <!-- Chat -->
-      <button id="nav-chat" onclick="switchTab('chat')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
-        <div id="nav-pill-chat" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M4.5 4.5A2.5 2.5 0 002 7v8.5A2.5 2.5 0 004.5 18H7v3.25a.75.75 0 001.28.53L12.06 18h7.44a2.5 2.5 0 002.5-2.5V7a2.5 2.5 0 00-2.5-2.5h-15zM7 9.25a.75.75 0 01.75-.75h8.5a.75.75 0 010 1.5h-8.5A.75.75 0 017 9.25zm0 3.5a.75.75 0 01.75-.75h5.5a.75.75 0 010 1.5h-5.5a.75.75 0 01-.75-.75z"/>
-          </svg>
-        </div>
-        <span id="nav-label-chat" class="text-[11px] font-semibold">Chat</span>
-      </button>
+        <!-- Server (Discord-like) -->
+        <button id="nav-server" onclick="switchTab('server')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
+          <div id="nav-pill-server" class="w-12 h-7 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0015.4 3l-.7 1.5a13 13 0 00-5.4 0L8.6 3a19.8 19.8 0 00-4.9 1.4A20.3 20.3 0 00.5 18.6a19.9 19.9 0 006 3l1-1.6a12.7 12.7 0 01-1.9-.9l.5-.4a14.2 14.2 0 0012 0l.5.4a12.7 12.7 0 01-1.9.9l1 1.6a19.9 19.9 0 006-3 20.3 20.3 0 00-3.2-14.2zM8.7 15.3c-1.2 0-2.1-1-2.1-2.3S7.5 10.7 8.7 10.7s2.1 1 2.1 2.3-1 2.3-2.1 2.3zm6.6 0c-1.2 0-2.1-1-2.1-2.3s.9-2.3 2.1-2.3 2.1 1 2.1 2.3-1 2.3-2.1 2.3z"/></svg>
+          </div>
+          <span id="nav-label-server" class="text-[11px] font-semibold">Server</span>
+        </button>
 
       <!-- Update Log -->
       <button id="nav-updates" onclick="switchTab('updates')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
@@ -783,7 +766,7 @@
         <button onclick="closeDrawer()" class="w-8 h-8 rounded-xl bg-white/10 text-white/80 hover:text-white font-bold">✕</button>
       </div>
 
-      <button onclick="closeDrawer(); handleLoginButtonClick(event)" class="w-full mt-4 mb-3 px-3.5 py-3 rounded-xl roblox-blue-btn text-white text-sm font-extrabold flex items-center gap-2"><span>◈</span><span id="drawer-login-label">Login</span></button>
+      <button onclick="closeDrawer(); handleLoginButtonClick(event)" class="w-full mt-4 mb-3 px-3.5 py-3 rounded-xl roblox-blue-btn text-white text-sm font-extrabold flex items-center gap-2"><span>◈</span><span id="drawer-login-label">Login with Roblox</span></button>
       <div class="mt-2 space-y-1.5 text-sm font-bold">
         <button onclick="closeDrawer(); switchTab('home')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
           <span>🏠</span><span>Home Hub</span>
@@ -797,7 +780,7 @@
         <button onclick="closeDrawer(); openModal('codes-modal')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
           <span>🎟️</span><span>Active Game Codes</span>
         </button>
-
+        
       </div>
     </div>
   </aside>
@@ -806,22 +789,26 @@
   <div id="login-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#171717] border border-white/10 p-5 shadow-2xl">
       <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-base">📧</div>
-        <div><h3 class="text-sm font-extrabold text-white leading-tight">Sign in</h3><p class="text-[11px] text-white/60">Login with email or username — it saves</p></div>
+        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-base">👤</div>
+        <div><h3 class="text-sm font-extrabold text-white leading-tight">Not signed in</h3><p class="text-[11px] text-white/60">Sign in to open your places</p></div>
       </div>
       <div id="login-start-panel" class="mt-4">
-        <label class="block text-left text-[11px] text-white/65">Email or username</label>
-        <input id="login-email-input" type="text" inputmode="email" autocomplete="username" placeholder="you@example.com or CtrlVoid"
-          class="mt-1 w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/40 outline-none focus:border-indigo-400" />
-        <label class="block text-left text-[11px] text-white/65 mt-3">Password</label>
-        <div class="relative">
-          <input id="login-password-input" type="password" autocomplete="current-password" placeholder="At least 6 characters"
-            class="mt-1 w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 pr-14 text-sm text-white placeholder-white/40 outline-none focus:border-indigo-400" />
-          <button type="button" onclick="toggleEmailPassword()" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Show</button>
+        <p class="text-[11px] text-white/55 mb-2">From a browser signed in to roblox.com</p>
+        <button onclick="startBrowserSignIn()" class="w-full py-3 rounded-xl bg-white text-black text-sm font-extrabold">Sign in with your browser</button>
+        <p class="mt-2 text-[11px] text-white/55 text-center">We never ask for your password or cookie.</p>
+        <p id="login-backend-warning" class="hidden mt-2 rounded-lg bg-amber-400/10 border border-amber-300/30 px-2 py-1.5 text-[11px] text-amber-200 text-left">Backend not detected. Real ConfirmCode needs the Node server: run <b>node server.js</b> and open http://localhost:3000 — do not open this file directly.</p>
+        <button onclick="closeAllModals()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
+      </div>
+      <div id="login-code-panel" class="hidden mt-4 text-center">
+        <p id="login-code-hint" class="text-[11px] text-white/65">Enter this code on Roblox</p>
+        <div id="login-code" class="mt-1 text-3xl font-black tracking-[0.25em] text-white font-mono select-all">······</div>
+        <div class="mt-3 flex gap-2">
+          <button onclick="copyLoginCode()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Copy code</button>
+          <button id="login-open-btn" onclick="openRobloxForLogin()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold">Open Roblox ↗</button>
         </div>
-        <button onclick="loginWithEmail()" class="mt-4 w-full py-3 rounded-xl bg-white text-black text-sm font-extrabold">Sign in</button>
-        <p class="mt-2 text-[11px] text-white/55 text-center">New here? Same button creates your account and saves it.<br>Owner account is already created: <b>CtrlVoid</b></p>
-        <p id="login-status" class="mt-3 text-[11px] text-white/60 text-center"></p>
+        <button id="login-continue-btn" onclick="finishValidatedLogin()" class="hidden mt-2 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold">Continue → Signing in…</button>
+        <p id="login-status" class="mt-3 text-[11px] text-white/60">Waiting for you to enter the code…</p>
+        <p id="login-quick-note" class="hidden mt-2 rounded-lg bg-amber-400/10 border border-amber-300/30 px-2 py-1.5 text-[11px] text-amber-200 text-left"></p>
         <button onclick="closeAllModals()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
       </div>
     </div>
@@ -830,14 +817,13 @@
   <!-- Modal 2B: Logged-In Account Profile & Logout Modal -->
   <div id="profile-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
-      <div id="profile-avatar" class="w-16 h-16 rounded-2xl mx-auto bg-indigo-500 flex items-center justify-center text-2xl font-black text-white mb-2.5">?</div>
-      <h3 id="profile-name" class="text-base font-extrabold text-white">Account</h3>
-      <p id="profile-owner-badge" class="hidden mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-bold text-amber-300">👑 Owner</p>
-      <p id="profile-email" class="text-[11px] text-white/70 mt-1"></p>
-      <p id="profile-id" class="text-[11px] font-mono text-emerald-300 mt-0.5"></p>
+      <img id="profile-avatar" src="" alt="Roblox Avatar" class="w-16 h-16 rounded-2xl mx-auto bg-slate-800 border-2 border-indigo-400 shadow-lg object-cover mb-2.5" />
+      <h3 id="profile-name" class="text-base font-extrabold text-white">@Username</h3>
+      <p id="profile-id" class="text-[11px] font-mono text-emerald-300 mt-0.5">Verified Roblox ID: #0</p>
       <button id="owner-intro-btn" onclick="replayOwnerIntro()" class="hidden w-full mb-2 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-extrabold">▶ Play Owner Intro</button>
       <div class="mt-4 flex gap-2">
         <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
+        <button onclick="refreshAvatar()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Refresh avatar</button>
         <button onclick="logoutRobloxAccount()" class="flex-1 py-2.5 rounded-xl bg-rose-500/85 hover:bg-rose-500 text-white text-xs font-extrabold">Sign out</button>
       </div>
     </div>
@@ -991,7 +977,7 @@
     </div>
   </div>
 
-
+  
   <!-- Modal 8: Play Steal Any Meme 2 -->
   <div id="play-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
@@ -1001,21 +987,6 @@
       <div class="mt-4 flex gap-2">
         <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
         <a href="https://www.roblox.com/games/114081372615974/Steal-Any-Meme-2" target="_blank" rel="noopener noreferrer" onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl roblox-blue-btn text-white text-xs font-extrabold flex items-center justify-center">Launch Roblox ↗</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 9: App update -->
-  <div id="app-update-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[60] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="app-update-title">
-    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
-      <div class="w-14 h-14 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 mx-auto flex items-center justify-center text-2xl mb-3">⬆️</div>
-      <h3 id="app-update-title" class="text-base font-extrabold text-white">New update available</h3>
-      <p id="app-update-version" class="text-sm font-extrabold text-emerald-200 mt-1"></p>
-      <p id="app-update-notes" class="max-h-28 overflow-y-auto text-xs text-white/75 mt-2 whitespace-pre-wrap"></p>
-      <p class="text-[11px] text-white/55 mt-2">Android will ask you to confirm installation after the APK downloads.</p>
-      <div class="mt-4 flex gap-2">
-        <button type="button" onclick="dismissAppUpdate()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Continue</button>
-        <a id="app-update-download" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center">Update now</a>
       </div>
     </div>
   </div>
@@ -1042,7 +1013,7 @@
     }, 1000);
 
     // --- 2. BOTTOM NAVIGATION & TAB SWITCHING ---
-    const tabs = ['home', 'games', 'chat', 'updates', 'clans', 'contest'];
+    const tabs = ['home', 'games', 'server', 'updates', 'clans', 'contest'];
 
     function switchTab(tabName) {
       tabs.forEach(t => {
@@ -1226,7 +1197,7 @@
       } else {
         resetLoginModal();
         openModal('login-modal');
-
+        if (!serverAuthAvailable) { document.getElementById('login-backend-warning')?.classList.remove('hidden'); }
       }
       return false;
     }
@@ -1236,23 +1207,21 @@
       const avatar = document.getElementById('profile-avatar');
       const name = document.getElementById('profile-name');
       const id = document.getElementById('profile-id');
-      const em = document.getElementById('profile-email');
-      const badge = document.getElementById('profile-owner-badge');
       const btnText = document.getElementById('login-btn-text');
       const btnIcon = document.getElementById('login-btn-icon');
       const btnAvatar = document.getElementById('login-btn-avatar');
       const drawerLabel = document.getElementById('drawer-login-label');
-      const initial = ((currentUser.displayName || currentUser.username || currentUser.email || '?').trim()[0] || '?').toUpperCase();
-      if (avatar) { avatar.textContent = initial; if (avatar.tagName === 'IMG') avatar.style.display = 'none'; }
-      if (name) name.textContent = currentUser.displayName || currentUser.username || currentUser.email || 'Account';
-      if (id) id.textContent = currentUser.id ? ('Account ID: #' + currentUser.id) : '';
-      if (em) em.textContent = currentUser.email ? ('📧 ' + currentUser.email) : ('👤 ' + (currentUser.username || ''));
-      if (badge) badge.classList.toggle('hidden', !currentUser.isOwner);
-      var introBtn = document.getElementById('owner-intro-btn'); if (introBtn) introBtn.classList.toggle('hidden', !currentUser.isOwner);
-      if (btnText) btnText.textContent = currentUser.username || currentUser.email || 'Account';
+
+      if (avatar) avatar.src = currentUser.avatarUrl || '';
+      if (name) name.textContent = '@' + (currentUser.username || 'Roblox User');
+      if (id) id.textContent = 'Roblox ID: #' + currentUser.id;
+      if (btnText) btnText.textContent = currentUser.username || 'Account';
       if (btnIcon) btnIcon.classList.add('hidden');
-      if (btnAvatar) { btnAvatar.classList.add('hidden'); btnAvatar.removeAttribute('src'); }
-      if (drawerLabel) drawerLabel.textContent = currentUser.username || currentUser.email || 'Account';
+      if (btnAvatar) {
+        btnAvatar.src = currentUser.avatarUrl || '';
+        btnAvatar.classList.remove('hidden');
+      }
+      if (drawerLabel) drawerLabel.textContent = '@' + (currentUser.username || 'Roblox Account');
       var introBtn = document.getElementById('owner-intro-btn'); if (introBtn) introBtn.classList.toggle('hidden', !currentUser.isOwner);
       refreshUpdatePermissions();
     }
@@ -1280,9 +1249,9 @@
 
           // Only open the profile popup immediately after the OAuth callback.
           const params = new URLSearchParams(window.location.search);
-          if (params.get('email_login') === 'success') {
+          if (params.get('roblox_login') === 'success') {
             openModal('profile-modal');
-            params.delete('email_login');
+            params.delete('roblox_login');
             const cleanUrl = window.location.pathname +
               (params.toString() ? '?' + params.toString() : '') +
               window.location.hash;
@@ -1328,7 +1297,7 @@
       stopLoginFlow();
       document.getElementById('login-continue-btn')?.classList.add('hidden');
       document.getElementById('login-start-panel').classList.remove('hidden');
-      document.getElementById('login-code-panel')?.classList.add('hidden');
+      document.getElementById('login-code-panel').classList.add('hidden');
       const useridRow = document.getElementById('login-userid-row');
       if (useridRow) useridRow.classList.add('hidden');
     }
@@ -1825,7 +1794,7 @@
       const panel = document.getElementById('update-admin-panel');
       if (!status || !panel) return;
       if (!currentUser) {
-        status.textContent = 'Sign in to use your account. Only @CtrlVoid_6 can publish Update Logs.';
+        status.textContent = 'Sign in with Roblox to use your account. Only @CtrlVoid_6 can publish Update Logs.';
         panel.classList.add('hidden');
       } else if (currentUser.isOwner) {
         status.textContent = '✅ Owner verified: @' + currentUser.username + '. You can publish Update Logs.';
@@ -1897,7 +1866,7 @@
         console.warn('Logout request failed:', error);
       }
       currentUser = null;
-      try { localStorage.removeItem('sam2-user'); localStorage.removeItem('sam2-email'); } catch (_) {}
+      try { localStorage.removeItem('sam2-user'); } catch (_) {}
       const textEl = document.getElementById('login-btn-text');
       const icon = document.getElementById('login-btn-icon');
       const avatar = document.getElementById('login-btn-avatar');
@@ -1908,15 +1877,15 @@
         avatar.classList.add('hidden');
         avatar.removeAttribute('src');
       }
-      if (drawer) drawer.textContent = 'Login';
+      if (drawer) drawer.textContent = 'Login with Roblox';
       refreshUpdatePermissions();
       closeAllModals();
-      showToast('👋 Logged out');
+      showToast('👋 Logged out of Roblox account');
     }
 
     function sendTradeOffer(targetUser) {
       if (!currentUser) {
-        showToast('🔒 Please sign in first.');
+        showToast('🔒 Please sign in with Roblox first.');
         handleLoginButtonClick();
         return;
       }
@@ -1939,7 +1908,7 @@
       showToast(`📋 Copied code: ${code}`);
     }
 
-    // --- 6. MINI-GAME & CHAT INTERACTIVITY ---
+    // --- 6. MINI-GAME & SERVER INTERACTIVITY ---
     let coins = 250;
     function crackVault(index) {
       playPopTone();
@@ -1954,30 +1923,7 @@
       document.getElementById('vault-result').textContent = `🎉 Cracked Vault #${index + 1}! Stole ${reward.name} (+${reward.gain} Coins)`;
     }
 
-    function sendChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const user = currentUser ? `@${currentUser.username}` : '@GuestThief';
-
-      const container = document.getElementById('chat-messages');
-      const msgEl = document.createElement('div');
-      msgEl.className = 'rounded-2xl bg-indigo-500/30 border border-indigo-300/30 p-2.5';
-      msgEl.innerHTML = `
-        <div class="flex items-center justify-between text-[11px] mb-0.5">
-          <span class="font-bold text-white">${user}</span>
-          <span class="text-white/60">Just now</span>
-        </div>
-        <p class="text-xs text-white"></p>
-      `;
-      msgEl.querySelector('p').textContent = text;
-      container.appendChild(msgEl);
-      container.scrollTop = container.scrollHeight;
-      input.value = '';
-      playPopTone();
-    }
+    function sendChatMessage(e){ e.preventDefault(); switchTab('server'); showToast('Chat moved → Server'); }
 
     // --- 7. TOAST HELPER ---
     let toastTimeout;
@@ -1993,89 +1939,8 @@
         toast.classList.remove('opacity-100', 'translate-y-0');
       }, 2600);
     }
-
+  
     document.getElementById('roblox-login-button')?.addEventListener('click', handleLoginButtonClick);
-
-    // Owner account (seeded, password stored ONLY as SHA-256 hash — never plaintext)
-    const OWNER_USERNAME = 'CtrlVoid';
-    const OWNER_SALT = 'samgg-owner-v1';
-    const OWNER_HASH = '8eea1b6063d05ae1a473e6d6e1b9c57f8bc600c97b5dee7d6c4fb4d3ed580836';
-    function ownerUser() { return { id: 1, username: 'CtrlVoid', displayName: 'CtrlVoid', email: '', avatarUrl: '', isOwner: true }; }
-    function seedOwnerLocal() {
-      try {
-        let accounts = JSON.parse(localStorage.getItem('sam2-accounts') || '{}');
-        if (!accounts['ctrlvoid']) { accounts['ctrlvoid'] = { hash: OWNER_HASH, salt: OWNER_SALT, user: ownerUser() }; localStorage.setItem('sam2-accounts', JSON.stringify(accounts)); }
-      } catch (_) {}
-    }
-    seedOwnerLocal();
-    async function sha256Hex(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    function toggleEmailPassword() {
-      const el = document.getElementById('login-password-input'); if (!el) return;
-      el.type = el.type === 'password' ? 'text' : 'password';
-    }
-    function emailDisplayName(login) {
-      const prefix = (login.split('@')[0] || 'user').replace(/[^a-zA-Z0-9._-]/g, '');
-      return prefix ? prefix[0].toUpperCase() + prefix.slice(1) : 'User';
-    }
-    function finishEmailLogin(user, isNew) {
-      currentUser = user;
-      try { localStorage.setItem('sam2-user', JSON.stringify(user)); if (user.email) localStorage.setItem('sam2-email', user.email); } catch (_) {}
-      showRobloxProfile(); closeAllModals(); playPopTone();
-      showToast(isNew ? '✅ Account created & saved — signed in!' : '✅ Signed in — saved!');
-      showOwnerIntro();
-    }
-    async function loginWithEmail() {
-      const raw = (document.getElementById('login-email-input')?.value || '').trim();
-      const login = raw.toLowerCase();
-      const password = document.getElementById('login-password-input')?.value || '';
-      const isEmail = login.includes('@');
-      if (isEmail && !/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(login)) { setLoginStatus('Enter a valid email or username.', true); return; }
-      if (!isEmail && !/^[a-zA-Z0-9._-]{3,20}$/.test(login)) { setLoginStatus('Enter a valid email or username (3-20 characters).', true); return; }
-      if (password.length < 6) { setLoginStatus('Password must be at least 6 characters.', true); return; }
-      setLoginStatus('Signing in…');
-      // 1) Backend (same folder: WEB.html + server.js, open via http://localhost:3000) — SAVES to accounts.json
-      try {
-        const r = await fetch('/auth/email/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ email: isEmail ? login : '', login, password }) });
-        if ((r.headers.get('content-type') || '').includes('json')) {
-          const d = await r.json();
-          if (r.ok && d.user) { finishEmailLogin(d.user, !!d.created); return; }
-          if (d.error) { setLoginStatus(d.error, true); return; }
-        }
-      } catch (_) { /* no backend — fall through to this-device account */ }
-      // 2) No backend (file on phone): account saved in this browser's localStorage
-      try {
-        seedOwnerLocal();
-        let accounts = JSON.parse(localStorage.getItem('sam2-accounts') || '{}');
-        // Find by login key OR by username (so CtrlVoid works, and email users can use their username too)
-        let key = Object.keys(accounts).find(k => k === login || (accounts[k].user && (accounts[k].user.username || '').toLowerCase() === login));
-        if (key) {
-          const acc = accounts[key];
-          const hash = await sha256Hex(acc.salt + '::' + password);
-          if (hash !== acc.hash) { setLoginStatus('Wrong password.', true); return; }
-          finishEmailLogin(acc.user, false); return;
-        }
-        const name = isEmail ? emailDisplayName(login) : (login[0].toUpperCase() + login.slice(1));
-        const user = { id: Math.abs([...login].reduce((a,c)=>a*31+c.charCodeAt(0),7)) % 900000 + 100000, username: name, displayName: name, email: isEmail ? login : '', avatarUrl: '', isOwner: false };
-        const salt = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-        accounts[login] = { salt, hash: await sha256Hex(salt + '::' + password), user };
-        localStorage.setItem('sam2-accounts', JSON.stringify(accounts));
-        finishEmailLogin(user, true);
-      } catch (e) { setLoginStatus('Could not sign in: ' + e.message, true); }
-    }
-    // Roblox login is removed — old entry points go to email login.
-    startBrowserSignIn = function() { openModal('login-modal'); setLoginStatus('Roblox login removed — use email or username.'); };
-    startRobloxOAuth = function() { openModal('login-modal'); setLoginStatus('Roblox login removed — use email or username.'); };
-    tryInstantRobloxSession = function() { openModal('login-modal'); };
-    openRobloxForLogin = function() { openModal('login-modal'); };
-    copyLoginCode = function() {};
-    refreshAvatar = function() { if (currentUser) { showRobloxProfile(); showToast('🔄 Profile refreshed'); } };
-
-    document.getElementById('login-password-input')?.addEventListener('keydown', function(e){ if (e.key === 'Enter') loginWithEmail(); });
-    document.getElementById('login-email-input')?.addEventListener('keydown', function(e){ if (e.key === 'Enter') loginWithEmail(); });
-    try { const _se = localStorage.getItem('sam2-email') || (JSON.parse(localStorage.getItem('sam2-user')||'null')||{}).username || ''; if (_se) { const _ei=document.getElementById('login-email-input'); if (_ei) _ei.value=_se; } } catch(_){}
 
     // ---- Owner Intro — only for CtrlVoid (isOwner) ----
     function showOwnerIntro(force) {
@@ -2097,106 +1962,105 @@
       } catch (_) {}
     }
     function replayOwnerIntro() { closeAllModals(); showOwnerIntro(true); }
+
+    // ---- Discord-like Server (fixed: was missing, so Create did nothing) ----
+    let serverChannels = [{name:'general',topic:'Talk about anything'},{name:'memes',topic:'Share your rarest memes'},{name:'trades',topic:'Trade offers'},{name:'announcements',topic:'Owner announcements'},{name:'vault-restock',topic:'Restock alerts'},{name:'off-topic',topic:'Random chat'}];
+    let serverCurrentChannel = 'general';
+    let serverPollTimer = null;
+    function serverLocalKey(ch){ return 'sam2-server-'+ch; }
+    function serverRenderChannels(){
+      const box = document.getElementById('server-channels'); if (!box) return;
+      box.innerHTML = '';
+      serverChannels.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full text-left px-2 py-1.5 rounded-lg text-[12px] font-bold flex items-center justify-between ' + (c.name===serverCurrentChannel ? 'bg-[#404249] text-white' : 'text-white/60 hover:bg-white/5');
+        b.innerHTML = '<span># '+c.name+'</span>' + (currentUser && currentUser.isOwner && c.name!=='general' ? '<span class="text-rose-300 px-1">×</span>' : '');
+        b.onclick = function(e){
+          if (currentUser && currentUser.isOwner && c.name!=='general' && e.offsetX > b.offsetWidth-24) { deleteServerChannel(c.name); return; }
+          switchServerChannel(c.name);
+        };
+        box.appendChild(b);
+      });
+    }
+    function serverRenderMessages(list){
+      const box = document.getElementById('server-messages'); if (!box) return;
+      box.innerHTML = '';
+      if (!list || !list.length) { box.innerHTML = '<p class="text-[12px] text-white/50 text-center mt-6">No messages yet — be the first in #'+serverCurrentChannel+'!</p>'; return; }
+      list.forEach(m => {
+        const d = document.createElement('div'); d.className='flex gap-2';
+        const initial = ((m.user||'?')[0]||'?').toUpperCase();
+        d.innerHTML = '<div style="width:32px;height:32px;flex-shrink:0;border-radius:50%;background:'+(m.isOwner?'#facc15':'#5865f2')+';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:'+(m.isOwner?'#000':'#fff')+'">'+initial+'</div><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-[12px] font-bold '+(m.isOwner?'text-amber-300':'text-white')+'">'+(m.user||'Guest')+'</span>'+(m.isOwner?'<span class="text-[9px] bg-amber-400 text-black px-1 rounded font-black">OWNER</span>':'')+'<span class="text-[10px] text-white/40">'+new Date(m.at||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+'</span></div><p class="text-[13px] text-white/90 break-words"></p></div>';
+        d.querySelector('p').textContent = m.text || '';
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+    async function loadServerChannels(){
+      try { const r = await fetch('/api/server/channels'); if (r.ok) { serverChannels = await r.json(); } }
+      catch(_){ try { const s = JSON.parse(localStorage.getItem('sam2-server-channels')||'null'); if (s && s.length) serverChannels = s; } catch(_){} }
+      serverRenderChannels();
+    }
+    async function loadServerMessages(){
+      const ch = serverCurrentChannel;
+      try { const r = await fetch('/api/server/messages?channel='+encodeURIComponent(ch)); if (r.ok) { serverRenderMessages(await r.json()); return; } } catch(_){}
+      try { const list = JSON.parse(localStorage.getItem(serverLocalKey(ch))||'[]'); serverRenderMessages(list); } catch(_){ serverRenderMessages([]); }
+    }
+    function switchServerChannel(name){
+      serverCurrentChannel = name;
+      const ch = serverChannels.find(c=>c.name===name) || {name, topic:''};
+      const n = document.getElementById('server-channel-name'); if (n) n.textContent = name;
+      const t = document.getElementById('server-channel-topic'); if (t) t.textContent = ch.topic || '';
+      const inp = document.getElementById('server-input'); if (inp) inp.placeholder = 'Message #'+name;
+      serverRenderChannels(); loadServerMessages();
+    }
+    async function createServerChannel(){
+      const inp = document.getElementById('new-channel-input');
+      if (!inp) { showToast('Channel box not found — reload the page.'); return; }
+      const raw = (inp.value||'').trim().toLowerCase();
+      const name = raw.replace(/[^a-z0-9-]/g,'').slice(0,20);
+      if (!name) { showToast('Type a channel name first (letters + numbers).'); inp.focus(); return; }
+      if (serverChannels.find(c=>c.name===name)) { showToast('Channel #'+name+' already exists — tap it.'); switchServerChannel(name); inp.value=''; return; }
+      let created = false;
+      try {
+        const r = await fetch('/api/server/channels', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
+        if (r.ok) { serverChannels = await r.json(); created = true; }
+        else { const d = await r.json().catch(()=>({})); showToast(d.error || ('Server said '+r.status+' — saved locally instead.')); }
+      } catch(err) { showToast('No server connection — saved locally instead.'); }
+      if (!created) {
+        if (!serverChannels.find(c=>c.name===name)) serverChannels.push({name, topic:''});
+        try { localStorage.setItem('sam2-server-channels', JSON.stringify(serverChannels)); } catch(_){}
+      }
+      inp.value = '';
+      serverRenderChannels(); switchServerChannel(name);
+      showToast('✅ Channel #'+name+' created!');
+    }
+    async function deleteServerChannel(name){
+      if (!confirm('Delete #'+name+' and all its messages?')) return;
+      try { const r = await fetch('/api/server/channels/'+encodeURIComponent(name), {method:'DELETE'}); if (r.ok) serverChannels = await r.json(); } catch(_){ serverChannels = serverChannels.filter(c=>c.name!==name); try{ localStorage.setItem('sam2-server-channels', JSON.stringify(serverChannels)); localStorage.removeItem(serverLocalKey(name)); }catch(_){} }
+      if (serverCurrentChannel===name) serverCurrentChannel='general';
+      serverRenderChannels(); switchServerChannel(serverCurrentChannel);
+    }
+    async function sendServerMessage(e){
+      if (e) e.preventDefault();
+      const inp = document.getElementById('server-input'); const text = (inp.value||'').trim(); if (!text) return;
+      const user = currentUser ? currentUser.username : 'GuestThief';
+      const msg = { channel: serverCurrentChannel, user, isOwner: !!(currentUser && currentUser.isOwner), text, at: Date.now() };
+      inp.value='';
+      try { const r = await fetch('/api/server/messages', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(msg)}); if (r.ok) { loadServerMessages(); try{playPopTone();}catch(_){} return; } } catch(_){}
+      try { const list = JSON.parse(localStorage.getItem(serverLocalKey(serverCurrentChannel))||'[]'); list.push(msg); localStorage.setItem(serverLocalKey(serverCurrentChannel), JSON.stringify(list.slice(-120))); } catch(_){}
+      loadServerMessages();
+    }
+    function startServerPolling(){ if (serverPollTimer) return; serverPollTimer = setInterval(function(){ const v=document.getElementById('view-server'); if (v && !v.classList.contains('hidden')) loadServerMessages(); }, 3000); }
+    try { var _bg=document.getElementById('bg-img'); if (_bg) _bg.addEventListener('error', function(){ showToast('⚠️ Background image missing — make sure bg-cherry.jpg is in the same folder as server.js'); }); } catch(_){}
     window.__sam2Booted = true;
     // Restore the real Roblox OAuth session on every page load.
     try { initRobloxSession(); } catch (e) { console.warn(e); }
+    try { loadServerChannels(); switchServerChannel('general'); startServerPolling(); } catch (e) { console.warn(e); }
     try { refreshUpdatePermissions(); } catch (e) { console.warn(e); }
     try { loadHomeGameInfo(); } catch (e) { console.warn(e); }
     setInterval(function(){ try { loadHomeGameInfo(); } catch (e) {} }, 60000);
 
 </script>
-
-  <script>
-    // PWA: register service worker + Install App button (only on http/https, not file://)
-    (function(){
-      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      var btn = document.getElementById('install-app-btn');
-      var hint = document.getElementById('install-app-hint');
-      window.__deferredInstall = null;
-      window.installApp = function(){
-        if (window.__deferredInstall) { window.__deferredInstall.prompt(); window.__deferredInstall.userChoice.then(function(){ window.__deferredInstall=null; if(btn) btn.style.display='none'; }); }
-        else if (hint) { hint.style.display='block'; setTimeout(function(){ hint.style.display='none'; }, 6000); }
-      };
-      window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__deferredInstall=e; if(!isStandalone && btn) btn.style.display='block'; });
-      window.addEventListener('appinstalled', function(){ if(btn) btn.style.display='none'; });
-      if (!isStandalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.__deferredInstall) {
-        // iOS has no beforeinstallprompt — show the hint once
-        setTimeout(function(){ if(hint) hint.style.display='block'; }, 2500);
-      }
-      if ('serviceWorker' in navigator && (location.protocol==='http:'||location.protocol==='https:')) {
-        window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
-      }
-    })();
-  </script>
-  <script>
-    (function() {
-      const CURRENT_APP_VERSION = '2.1.0';
-      const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Dragonreward09/Steal-Any-Meme-2/main/app-update.json';
-      const APK_DOWNLOAD_URL = 'https://github.com/Dragonreward09/Steal-Any-Meme-2/raw/refs/heads/main/Steal_Any_Meme_2.apk';
-      const CHECK_INTERVAL_MS = 30 * 60 * 1000;
-      let lastCheckAt = 0;
-      let displayedUpdateVersion = '';
-
-      function parseVersion(version) {
-        const match = String(version || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/i);
-        return match ? match.slice(1).map(Number) : null;
-      }
-
-      function isNewerVersion(candidate, current) {
-        const latest = parseVersion(candidate);
-        const installed = parseVersion(current);
-        if (!latest || !installed) return false;
-        for (let i = 0; i < latest.length; i++) {
-          if (latest[i] !== installed[i]) return latest[i] > installed[i];
-        }
-        return false;
-      }
-
-      function wasDismissed(version) {
-        try {
-          return sessionStorage.getItem('sam2-dismissed-update') === version;
-        } catch (error) {
-          console.warn('Could not read update preference:', error);
-          return false;
-        }
-      }
-
-      window.dismissAppUpdate = function() {
-        try {
-          sessionStorage.setItem('sam2-dismissed-update', displayedUpdateVersion);
-        } catch (error) {
-          console.warn('Could not save update preference:', error);
-        }
-        document.getElementById('app-update-modal').classList.replace('flex', 'hidden');
-      };
-
-      async function checkForAppUpdate() {
-        if (Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return;
-        lastCheckAt = Date.now();
-        try {
-          const response = await fetch(UPDATE_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' });
-          if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
-          const update = await response.json();
-          const version = String(update.version || '');
-          if (!isNewerVersion(version, CURRENT_APP_VERSION) || wasDismissed(version) || displayedUpdateVersion === version) return;
-
-          displayedUpdateVersion = version;
-          document.getElementById('app-update-version').textContent = 'Version ' + version.replace(/^v/i, '');
-          document.getElementById('app-update-notes').textContent = String(update.notes || 'Install the latest version to get the newest improvements.');
-          document.getElementById('app-update-download').href = APK_DOWNLOAD_URL;
-          document.getElementById('app-update-modal').classList.replace('hidden', 'flex');
-        } catch (error) {
-          console.warn('Could not check for app updates:', error);
-        }
-      }
-
-      window.addEventListener('load', function() {
-        setTimeout(checkForAppUpdate, 1500);
-      });
-      document.addEventListener('visibilitychange', function() {
-        if (document.visibilityState === 'visible') checkForAppUpdate();
-      });
-    })();
-  </script>
 </body>
 </html>
