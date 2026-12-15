@@ -2031,8 +2031,8 @@
 <script>
   (function() {
     const CURRENT_APP_VERSION = '2.0.0';
-    const RELEASE_API = 'https://api.github.com/repos/Dragonreward09/Steal-Any-Meme-2/releases/latest';
-    const RELEASE_DOWNLOAD_PATH = '/Dragonreward09/Steal-Any-Meme-2/releases/download/';
+    const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Dragonreward09/Steal-Any-Meme-2/main/app-update.json';
+    const APK_DOWNLOAD_URL = 'https://github.com/Dragonreward09/Steal-Any-Meme-2/raw/refs/heads/main/Steal_Any_Meme_2.apk';
     const CHECK_INTERVAL_MS = 30 * 60 * 1000;
     let lastCheckAt = 0;
     let displayedReleaseTag = '';
@@ -2074,31 +2074,17 @@
       if (Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return;
       lastCheckAt = Date.now();
       try {
-        const response = await fetch(RELEASE_API, {
-          cache: 'no-store',
-          headers: { Accept: 'application/vnd.github+json' }
-        });
-        if (response.status === 404) return;
-        if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status);
+        const response = await fetch(UPDATE_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
 
-        const release = await response.json();
-        const tag = String(release.tag_name || '');
+        const update = await response.json();
+        const tag = String(update.version || '');
         if (!isNewerVersion(tag, CURRENT_APP_VERSION) || wasDismissed(tag) || displayedReleaseTag === tag) return;
-
-        const apk = (release.assets || []).find(function(asset) {
-          return String(asset.name || '').toLowerCase().endsWith('.apk') && asset.browser_download_url;
-        });
-        if (!apk) throw new Error('The latest release has no APK asset.');
-
-        const downloadUrl = new URL(apk.browser_download_url);
-        if (downloadUrl.origin !== 'https://github.com' || !downloadUrl.pathname.startsWith(RELEASE_DOWNLOAD_PATH)) {
-          throw new Error('The release APK URL is not from the expected repository.');
-        }
 
         displayedReleaseTag = tag;
         document.getElementById('app-update-version').textContent = 'Version ' + tag.replace(/^v/i, '');
-        document.getElementById('app-update-notes').textContent = String(release.body || 'Install the latest version to get the newest improvements.');
-        document.getElementById('app-update-download').href = downloadUrl.href;
+        document.getElementById('app-update-notes').textContent = String(update.notes || 'Install the latest version to get the newest improvements.');
+        document.getElementById('app-update-download').href = APK_DOWNLOAD_URL;
         document.getElementById('app-update-modal').classList.replace('hidden', 'flex');
       } catch (error) {
         console.warn('Could not check for app updates:', error);
