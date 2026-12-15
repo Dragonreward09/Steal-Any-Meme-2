@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>sam.gg - Steal Any Meme 2 Companion</title>
+  <!-- Tailwind is enhancement only now: deferred, never blocks first paint.
+       If it fails / is slow, the critical CSS below still renders the page. -->
+  <script src="https://cdn.tailwindcss.com" defer></script>
+  <style id="critical-css">
+    /* Critical fallback: page must render even if Tailwind CDN / Fonts fail */
+    html,body{margin:0;padding:0}
+    body{min-height:100vh;background:linear-gradient(180deg,#98dff8 0%,#a5e6f4 35%,#b2ecd7 75%,#bfeec7 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif}
+    #boot-error{display:none;position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#b91c1c;color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4;white-space:pre-wrap}
+    .modal-overlay{display:none}
+    .modal-overlay.flex{display:flex}
+    .hidden{display:none!important}
+    button{cursor:pointer}
+    #toast{transition:opacity .2s}
+  </style>
+  <script>
+    // If anything throws during startup, show it on screen instead of a blank page.
+    window.addEventListener('error', function(e){
+      var el = document.getElementById('boot-error');
+      if (el) { el.style.display='block'; el.textContent = 'Page error: ' + (e.message || 'unknown') + '\nTap reload. If it persists, screenshot this.'; }
+    });
+    // Safety: if the main script never runs (e.g. blocked), tell the user after 6s.
+    setTimeout(function(){
+      if (!window.__sam2Booted) {
+        var el = document.getElementById('boot-error');
+        if (el) { el.style.display='block'; el.textContent = 'Page is taking too long to load (slow internet / Tailwind CDN blocked). Try: reload, turn off data-saver, or open via http://localhost:3000 with node server.js running.'; }
+      }
+    }, 6000);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      /* Exact soft sky-blue to mint-green vertical gradient from screenshot */
+      background: linear-gradient(180deg, #98dff8 0%, #a5e6f4 35%, #b2ecd7 75%, #bfeec7 100%);
+      background-attachment: fixed;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Ambient floating clouds animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(8px) translateY(-3px); }
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    .animate-cloud {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    .animate-sun {
+      animation: pulseSun 5s ease-in-out infinite;
+    }
+
+    /* Glassmorphic Top Header Buttons */
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 12px rgba(25, 65, 90, 0.08);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .glass-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Vibrant Roblox Blue Button with 3D bottom lip */
+    .roblox-blue-btn {
+      background: linear-gradient(180deg, #5468ff 0%, #4455eb 100%);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 3px 0 #313ec2, 0 6px 14px rgba(49, 62, 194, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .roblox-blue-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #313ec2, 0 3px 8px rgba(49, 62, 194, 0.25);
+    }
+
+    /* Search Pill Input */
+    .glass-search {
+      background: rgba(114, 159, 174, 0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Main Central Glassmorphic Card */
+    .main-glass-card {
+      background: linear-gradient(180deg, rgba(133, 183, 192, 0.42) 0%, rgba(154, 199, 188, 0.38) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 14px 34px rgba(34, 78, 88, 0.10);
+    }
+
+    /* Dark Glass Status Pills */
+    .status-pill {
+      background: rgba(94, 128, 136, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .status-pill:active {
+      transform: scale(0.97);
+    }
+
+    /* 3D Action Tiles (Games, Chat, Trade) */
+    .tile-green {
+      background: linear-gradient(180deg, #74d14c 0%, #5bb836 100%);
+      box-shadow: 0 5px 0 #3f8f21, 0 10px 18px rgba(63, 143, 33, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+    .tile-indigo {
+      background: linear-gradient(180deg, #6873ff 0%, #4e59e8 100%);
+      box-shadow: 0 5px 0 #363fb8, 0 10px 18px rgba(54, 63, 184, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+    .tile-amber {
+      background: linear-gradient(180deg, #ffd13b 0%, #f5b418 100%);
+      box-shadow: 0 5px 0 #c48706, 0 10px 18px rgba(196, 135, 6, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .action-tile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .action-tile:active {
+      transform: translateY(3px);
+    }
+    .tile-green:active {
+      box-shadow: 0 2px 0 #3f8f21, 0 5px 10px rgba(63, 143, 33, 0.22);
+    }
+    .tile-indigo:active {
+      box-shadow: 0 2px 0 #363fb8, 0 5px 10px rgba(54, 63, 184, 0.22);
+    }
+    .tile-amber:active {
+      box-shadow: 0 2px 0 #c48706, 0 5px 10px rgba(196, 135, 6, 0.22);
+    }
+
+    /* Soft Green Extension Banner */
+    .chrome-banner {
+      background: linear-gradient(180deg, rgba(161, 219, 152, 0.72) 0%, rgba(145, 206, 142, 0.68) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow: 0 4px 12px rgba(45, 95, 55, 0.08);
+      transition: transform 0.14s ease;
+    }
+    .chrome-banner:active {
+      transform: scale(0.98);
+    }
+
+    /* Rarest Memes Bottom Row */
+    .rarest-row {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .rarest-row:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Rainbow Mythic Badge */
+    .mythic-pill {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.18) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+    }
+
+    /* Dark Bottom Fixed Navigation Bar */
+    .bottom-nav-bar {
+      background: linear-gradient(180deg, rgba(46, 54, 66, 0.94) 0%, rgba(34, 41, 51, 0.98) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 -6px 24px rgba(15, 22, 32, 0.28);
+    }
+
+    /* Custom Scrollbar for inner lists */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 9999px;
+    }
+
+    /* Sun Glow Radial */
+    .ambient-sun {
+      background: radial-gradient(circle, #ffe14d 0%, #f7be24 58%, rgba(247, 190, 36, 0) 75%);
+      box-shadow: 0 0 45px 14px rgba(255, 215, 64, 0.45);
+    }
+  </style>
+</head>
+<body class="select-none pb-28">
+  <div id="boot-error"></div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl bg-slate-900/90 text-white text-xs font-semibold shadow-xl border border-white/15 backdrop-blur-md flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <!-- Main Mobile Container (Centered, max-w-md for authentic mobile companion feel) -->
+  <div class="max-w-md mx-auto px-3.5 pt-3 relative">
+
+    <!-- 1. TOP HEADER BAR -->
+    <header class="flex items-center justify-between gap-1.5 relative z-30">
+      <!-- Home Icon Button -->
+      <button onclick="switchTab('home')" aria-label="Home" class="glass-btn w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+          <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+        </svg>
+      </button>
+
+      <!-- Direct Roblox game button -->
+      <a id="open-game-btn"
+         href="https://www.roblox.com/games/114081372615974/Steal-Any-Meme-2"
+         target="_blank" rel="noopener noreferrer"
+         class="roblox-blue-btn h-11 px-4 rounded-2xl flex items-center gap-2 text-white font-extrabold text-sm tracking-tight shrink-0 no-underline"
+         aria-label="Open Steal Any Meme 2 on Roblox">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M5.164 0L.16 18.928L18.836 24L23.84 5.072L5.164 0ZM14.023 15.208L8.792 13.785L10.215 8.554L15.446 9.977L14.023 15.208Z"/>
+        </svg>
+        <span>Open Steal Any Meme 2</span>
+      </a>
+
+      <!-- Roblox account login -->
+      <button id="roblox-login-button" onclick="handleLoginButtonClick(event)" class="roblox-blue-btn h-11 w-11 rounded-2xl flex items-center justify-center gap-1 text-white font-extrabold text-xs shrink-0" aria-label="Login" title="Login">
+        <img id="login-btn-avatar" class="hidden w-6 h-6 rounded-full object-cover" alt="" />
+        <svg id="login-btn-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5.16 0 .16 18.93 18.84 24 23.84 5.07 5.16 0Zm8.86 15.21-5.23-1.43 1.42-5.23 5.23 1.43-1.42 5.23Z"/></svg>
+        <span id="login-btn-text" class="sr-only">Roblox Login</span>
+      </button>
+
+      <!-- Sound Mute/Unmute Toggle Button -->
+      <button id="sound-btn" onclick="toggleSound()" aria-label="Toggle Sound" class="glass-btn w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0">
+        <!-- Muted Icon by default matching screenshot -->
+        <svg id="sound-icon-muted" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM17.78 9.22a.75.75 0 10-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 001.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 101.06-1.06L20.56 12l1.72-1.72a.75.75 0 00-1.06-1.06l-1.72 1.72-1.72-1.72z" />
+        </svg>
+        <!-- Unmuted Icon -->
+        <svg id="sound-icon-on" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 011.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 11-1.06-1.06 8.25 8.25 0 000-11.668.75.75 0 010-1.06z" />
+          <path d="M15.932 7.757a.75.75 0 011.061 0 6 6 0 010 8.486.75.75 0 01-1.06-1.061 4.5 4.5 0 000-6.364.75.75 0 010-1.06z" />
+        </svg>
+      </button>
+
+      <!-- Hamburger Menu Button -->
+      <button onclick="openDrawer()" aria-label="Menu" class="glass-btn w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <!-- Language/Region Pill Button -->
+      <button onclick="openModal('lang-modal')" aria-label="Language & Region" class="glass-btn h-11 px-3 rounded-2xl flex items-center gap-1.5 text-white shrink-0">
+        <svg class="w-4 h-4 text-white/95" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+        </svg>
+        <span id="current-flag" class="text-base leading-none">🇺🇸</span>
+      </button>
+
+      <!-- Blue Play Button -->
+      <button onclick="openModal('play-modal')" aria-label="Play Steal Any Meme 2" class="roblox-blue-btn w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0">
+        <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- 2. SEARCH BAR WITH LIVE DROPDOWN -->
+    <div class="mt-4 relative z-30">
+      <div class="glass-search rounded-full h-11 px-4 flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-white/85 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          id="global-search"
+          type="text"
+          autocomplete="off"
+          placeholder="Search memes, vaults, codes..."
+          oninput="handleSearch(this.value)"
+          onfocus="handleSearch(this.value)"
+          class="w-full bg-transparent text-white placeholder-white/75 text-sm font-medium focus:outline-none"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden text-white/75 hover:text-white text-xs font-bold px-1.5">✕</button>
+      </div>
+
+      <!-- Search Results Dropdown -->
+      <div id="search-dropdown" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-white/20 shadow-2xl overflow-hidden z-40 max-h-72 overflow-y-auto">
+        <div id="search-results-list" class="divide-y divide-white/10"></div>
+      </div>
+    </div>
+
+    <!-- 3. AMBIENT GLOWING SUN & FLOATING CLOUDS (Behind Main Card, Overlapping Top-Left) -->
+    <div class="relative mt-4">
+      <!-- Glowing Golden Sun -->
+      <div class="ambient-sun animate-sun w-24 h-24 rounded-full absolute -top-9 left-[33%] pointer-events-none z-10"></div>
+
+      <!-- Floating White Soft Cloud Overlap (Top-Left of Card) -->
+      <div class="animate-cloud absolute -top-9 left-5 pointer-events-none z-10 opacity-85">
+        <div class="relative w-32 h-11">
+          <div class="absolute bottom-2 left-3 w-12 h-9 rounded-full bg-white/75 blur-[1px]"></div>
+          <div class="absolute bottom-3 left-11 w-14 h-11 rounded-full bg-white/80 blur-[1px]"></div>
+          <div class="absolute bottom-0 left-0 w-32 h-5 rounded-full bg-white/85 shadow-sm"></div>
+        </div>
+      </div>
+
+      <!-- Secondary Subtle Cloud behind Right side of Logo -->
+      <div class="animate-cloud absolute top-11 right-8 pointer-events-none z-10 opacity-70" style="animation-delay: 2.2s;">
+        <div class="relative w-24 h-8">
+          <div class="absolute bottom-1 left-2 w-10 h-7 rounded-full bg-white/70"></div>
+          <div class="absolute bottom-2 left-9 w-11 h-8 rounded-full bg-white/75"></div>
+          <div class="absolute bottom-0 left-0 w-24 h-4 rounded-full bg-white/80"></div>
+        </div>
+      </div>
+
+      <!-- 4. MAIN VIEW CONTAINER (Switches between Home Card & Tab Views) -->
+      <main id="view-home" class="main-glass-card rounded-[28px] px-4 pt-5 pb-4 relative z-20">
+
+        <!-- Custom Voxel / Block-Style 3D Logo for STEAL ANY MEME 2 -->
+        <div class="w-full flex flex-col items-center justify-center pt-1 pb-1">
+          <svg viewBox="0 0 360 155" class="w-full max-w-[315px] h-auto drop-shadow-[0_6px_10px_rgba(24,58,68,0.22)] overflow-visible">
+            <defs>
+              <!-- Voxel Stud Pattern -->
+              <pattern id="stud-white" width="12" height="12" patternUnits="userSpaceOnUse">
+                <rect width="12" height="12" fill="#f8fafc"/>
+                <circle cx="6" cy="6" r="3.2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"/>
+              </pattern>
+              <pattern id="stud-green" width="12" height="12" patternUnits="userSpaceOnUse">
+                <rect width="12" height="12" fill="#68d13b"/>
+                <circle cx="6" cy="6" r="3.2" fill="#7ce64e" stroke="#4da825" stroke-width="0.8"/>
+              </pattern>
+              <linearGradient id="gold-crown" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffe853"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+              <filter id="voxel-shadow" x="-10%" y="-10%" width="125%" height="130%">
+                <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#1e3a44" flood-opacity="0.28"/>
+              </filter>
+            </defs>
+
+            <!-- TOP ROW: STEAL ANY -->
+            <g filter="url(#voxel-shadow)" font-family="'Fredoka', sans-serif" font-weight="700" font-size="38">
+              <!-- S T E -->
+              <text x="26" y="54" fill="#cbd5e1" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" transform="rotate(-5 40 45)">STE</text>
+              <text x="26" y="51" fill="url(#stud-white)" stroke="#ffffff" stroke-width="1.2" transform="rotate(-5 40 45)">STE</text>
+
+              <!-- Voxel Golden Meme Crown / Safe Cube replacing the 'A' in STEAL -->
+              <g transform="translate(103, 14) rotate(6)">
+                <!-- 3D Voxel Gold Vault Cube -->
+                <polygon points="0,12 18,4 36,12 18,20" fill="#fde047"/>
+                <polygon points="0,12 18,20 18,38 0,30" fill="#eab308"/>
+                <polygon points="18,20 36,12 36,30 18,38" fill="#ca8a04"/>
+                <!-- Meme Sunglasses on Cube -->
+                <rect x="4" y="18" width="11" height="5" rx="1" fill="#0f172a" transform="skewY(22)"/>
+                <rect x="19" y="25" width="11" height="5" rx="1" fill="#0f172a" transform="skewY(-22)"/>
+                <!-- Crown Topper -->
+                <polygon points="8,7 12,0 18,5 24,0 28,7" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              </g>
+
+              <!-- L -->
+              <text x="145" y="53" fill="#cbd5e1" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" transform="rotate(3 152 45)">L</text>
+              <text x="145" y="50" fill="url(#stud-white)" stroke="#ffffff" stroke-width="1.2" transform="rotate(3 152 45)">L</text>
+
+              <!-- ANY -->
+              <text x="182" y="55" fill="#cbd5e1" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" transform="rotate(-3 215 45)">ANY</text>
+              <text x="182" y="52" fill="url(#stud-white)" stroke="#ffffff" stroke-width="1.2" transform="rotate(-3 215 45)">ANY</text>
+            </g>
+
+            <!-- Voxel Doge / Meme Mascot Character perched on top-right like the raccoon in screenshot -->
+            <g transform="translate(274, 6) rotate(4)" filter="url(#voxel-shadow)">
+              <!-- Ears -->
+              <polygon points="6,14 14,2 22,14" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+              <polygon points="34,14 42,2 50,14" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+              <!-- Voxel Head -->
+              <rect x="4" y="12" width="48" height="38" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+              <!-- Cream Snout/Cheeks -->
+              <rect x="8" y="26" width="40" height="22" rx="4" fill="#fef3c7"/>
+              <!-- Pixel Deal-With-It Shades -->
+              <rect x="7" y="19" width="18" height="7" fill="#0f172a"/>
+              <rect x="31" y="19" width="18" height="7" fill="#0f172a"/>
+              <rect x="25" y="20" width="6" height="3" fill="#0f172a"/>
+              <rect x="9" y="20" width="5" height="2" fill="#ffffff" opacity="0.8"/>
+              <rect x="33" y="20" width="5" height="2" fill="#ffffff" opacity="0.8"/>
+              <!-- Nose & Smirk -->
+              <rect x="24" y="29" width="8" height="5" rx="2" fill="#1e293b"/>
+              <path d="M20 38 Q28 43 36 37" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <!-- Voxel Paws gripping the '2' -->
+              <rect x="8" y="45" width="13" height="10" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+              <rect x="35" y="45" width="13" height="10" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+            </g>
+
+            <!-- BOTTOM ROW: MEME (Green Voxel Stud Letters) + Giant '2' -->
+            <g filter="url(#voxel-shadow)" font-family="'Fredoka', sans-serif" font-weight="700">
+              <!-- M E M E -->
+              <g font-size="52" letter-spacing="1">
+                <text x="38" y="116" fill="#2e7d19" stroke="#246312" stroke-width="6" stroke-linejoin="round" transform="rotate(-2 130 105)">MEME</text>
+                <text x="38" y="112" fill="url(#stud-green)" stroke="#9ef578" stroke-width="1.5" transform="rotate(-2 130 105)">MEME</text>
+              </g>
+
+              <!-- Giant Tilted '2' on the right -->
+              <g font-size="82" transform="rotate(8 282 100)">
+                <text x="244" y="128" fill="#2e7d19" stroke="#246312" stroke-width="8" stroke-linejoin="round">2</text>
+                <text x="244" y="123" fill="url(#stud-green)" stroke="#a7f884" stroke-width="1.8">2</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Game Subtitle -->
+        <h1 class="text-center text-white font-extrabold text-[19px] tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.16)] -mt-1">
+          Steal Any Meme 2
+        </h1>
+
+        <!-- Live game information: replaces the old game/trading promo tiles -->
+        <section class="mt-5 space-y-3" aria-label="Game information">
+          <div class="grid grid-cols-2 gap-3">
+            <article class="rounded-2xl bg-slate-900/35 border border-white/20 p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-white/70">🟢 Players online</div>
+              <div id="game-ccu" class="mt-1 text-2xl font-extrabold text-white">Loading…</div>
+              <div class="text-[11px] text-white/65">Current game CCU</div>
+            </article>
+            <article class="rounded-2xl bg-slate-900/35 border border-white/20 p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-white/70">👁 Visits</div>
+              <div id="game-visits" class="mt-1 text-2xl font-extrabold text-white">Loading…</div>
+              <div class="text-[11px] text-white/65">Total Roblox visits</div>
+            </article>
+            <article class="rounded-2xl bg-slate-900/35 border border-white/20 p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-white/70">🗓 Last update</div>
+              <div id="game-last-update" class="mt-1 text-sm font-extrabold text-white">Loading…</div>
+              <div class="text-[11px] text-white/65">Latest published update log</div>
+            </article>
+            <article class="rounded-2xl bg-slate-900/35 border border-white/20 p-3">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-white/70">🏷 Version</div>
+              <div id="game-version" class="mt-1 text-2xl font-extrabold text-white">v1.0.0</div>
+              <div class="text-[11px] text-white/65">Current game version</div>
+            </article>
+          </div>
+          <p id="game-stats-status" class="text-center text-[10px] text-white/60">Live stats refresh automatically.</p>
+        </section>
+      </main>
+
+      <!-- SECONDARY TAB VIEWS (Hidden by default, shown when user taps Games, Chat, Update Log, Clans, or Contest) -->
+
+      <!-- VIEW: GAMES / MINI-GAMES & VIP SERVERS -->
+      <section id="view-games" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Meme Heist & Mini-Games</h2>
+            <p class="text-xs text-white/80">Play quick meme challenges or join fast-restock servers</p>
+          </div>
+          <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
+        </div>
+
+        <!-- Interactive Mini-Game: Crack the Meme Vault -->
+        <div class="rounded-2xl bg-slate-900/45 border border-white/20 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">🎮 Live Mini-Game</span>
+            <span class="text-xs font-bold text-emerald-300">Coins: <span id="mini-coins">250</span> 🪙</span>
+          </div>
+          <p class="text-sm font-bold text-white mb-1">Tap the Glowing Meme Vault before it locks!</p>
+          <p class="text-xs text-white/75 mb-3">Steal rare memes to boost your sam.gg collector rank.</p>
+          <div class="grid grid-cols-3 gap-2.5" id="vault-grid">
+            <button onclick="crackVault(0)" class="vault-box h-20 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 flex flex-col items-center justify-center transition active:scale-95">
+              <span class="text-2xl">🔒</span>
+              <span class="text-[11px] font-bold mt-1">Vault #1</span>
+            </button>
+            <button onclick="crackVault(1)" class="vault-box h-20 rounded-2xl bg-amber-400/30 hover:bg-amber-400/40 border border-amber-300/60 flex flex-col items-center justify-center transition active:scale-95">
+              <span class="text-2xl">✨</span>
+              <span class="text-[11px] font-bold mt-1 text-amber-200">Vault #2</span>
+            </button>
+            <button onclick="crackVault(2)" class="vault-box h-20 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 flex flex-col items-center justify-center transition active:scale-95">
+              <span class="text-2xl">🔒</span>
+              <span class="text-[11px] font-bold mt-1">Vault #3</span>
+            </button>
+          </div>
+          <p id="vault-result" class="text-xs font-semibold text-center text-emerald-200 mt-2.5">Pick a vault to crack open a meme!</p>
+        </div>
+
+        <!-- Active VIP Servers -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-white/85 px-1">Active 2x Luck Servers</h3>
+          <div class="rounded-2xl bg-white/15 border border-white/20 p-3 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold flex items-center gap-1.5"><span>🇺🇸</span> US-East Mythic Grind #4</div>
+              <div class="text-xs text-white/75">11/12 Players • Meme Frenzy Active</div>
+            </div>
+            <button onclick="openModal('play-modal')" class="roblox-blue-btn px-3.5 py-2 rounded-xl text-xs font-bold">Join</button>
+          </div>
+          <div class="rounded-2xl bg-white/15 border border-white/20 p-3 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold flex items-center gap-1.5"><span>🇪🇺</span> EU-Central Vault Hunters #2</div>
+              <div class="text-xs text-white/75">9/12 Players • 3x Golden Vaults</div>
+            </div>
+            <button onclick="openModal('play-modal')" class="roblox-blue-btn px-3.5 py-2 rounded-xl text-xs font-bold">Join</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: LIVE CHAT -->
+      <section id="view-chat" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h2 class="text-base font-extrabold text-white">Global Meme Chat (1,428 Online)</h2>
+          </div>
+          <button onclick="switchTab('home')" class="glass-btn px-3 py-1 rounded-xl text-xs font-bold">← Home</button>
+        </div>
+
+        <div id="chat-messages" class="h-64 overflow-y-auto space-y-2.5 pr-1 mb-3">
+          <div class="rounded-2xl bg-slate-900/40 border border-white/15 p-2.5">
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="font-bold text-amber-300">@DogeStealer99</span>
+              <span class="text-white/50">Just now</span>
+            </div>
+            <p class="text-xs text-white/95">BRO Mythic GigaChad Meme just spawned in Vault #2!! Hurry!!</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/40 border border-white/15 p-2.5">
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="font-bold text-sky-300">@SkibidiVaultKing</span>
+              <span class="text-white/50">1m ago</span>
+            </div>
+            <p class="text-xs text-white/95">Trading Giant Rainbow Trollface for 2x Golden Pepe + adds</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/40 border border-white/15 p-2.5">
+            <div class="flex items-center justify-between text-[11px] mb-0.5">
+              <span class="font-bold text-emerald-300">@MemeLord_YT</span>
+              <span class="text-white/50">2m ago</span>
+            </div>
+            <p class="text-xs text-white/95">Use code <span class="font-mono bg-white/15 px-1.5 py-0.5 rounded text-amber-200">STEAL2026</span> for free Lockpick Boosters!</p>
+          </div>
+        </div>
+
+        <form onsubmit="sendChatMessage(event)" class="flex items-center gap-2">
+          <input id="chat-input" type="text" placeholder="Say something to meme thieves..." class="flex-1 h-10 px-3.5 rounded-xl bg-slate-900/45 border border-white/25 text-xs text-white placeholder-white/65 focus:outline-none" />
+          <button type="submit" class="roblox-blue-btn h-10 px-4 rounded-xl text-xs font-bold">Send</button>
+        </form>
+      </section>
+
+      <!-- VIEW: UPDATE LOG -->
+      <section id="view-updates" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3">
+        <div class="flex items-center justify-between">
+          <div><h2 class="text-lg font-extrabold text-white">📢 Update Log</h2><p class="text-xs text-white/80">Latest Steal Any Meme 2 announcements</p></div>
+          <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
+        </div>
+        <div id="update-admin-status" class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-xs text-white/80">Sign in. Only @CtrlVoid_6 can publish Update Logs.</div>
+        <div id="update-admin-panel" class="hidden rounded-2xl bg-slate-900/45 border border-emerald-300/30 p-3 space-y-2">
+          <div class="text-sm font-extrabold text-emerald-200">Admin — Add an update</div>
+          <input id="update-title" maxlength="100" placeholder="Update title" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/60">
+          <textarea id="update-body" maxlength="3000" rows="4" placeholder="Write your update..." class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/60"></textarea>
+          <button id="publish-update-btn" onclick="publishUpdateLog()" class="roblox-blue-btn w-full rounded-xl py-2.5 text-sm font-extrabold">Publish Update</button>
+        </div>
+        <div id="update-log-list" class="space-y-2"><div class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-sm text-white/75">Loading updates…</div></div>
+      </section>
+
+      <!-- VIEW: GUILDS -->
+      <section id="view-clans" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Top Heist Guilds</h2>
+            <p class="text-xs text-white/80">Team up for +35% Vault Steal Multiplier</p>
+          </div>
+          <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="rounded-2xl bg-slate-900/45 border border-amber-300/40 p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🥇</span>
+              <div>
+                <div class="text-sm font-extrabold text-white">[MEME] Sigma Syndicate</div>
+                <div class="text-xs text-amber-200">48/50 Members • 12.4B Stolen</div>
+              </div>
+            </div>
+            <button onclick="showToast('✅ Request sent to join [MEME] Sigma Syndicate!')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">Apply</button>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/45 border border-white/20 p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🥈</span>
+              <div>
+                <div class="text-sm font-extrabold text-white">[DOGE] Much Wow Crew</div>
+                <div class="text-xs text-white/75">44/50 Members • 9.8B Stolen</div>
+              </div>
+            </div>
+            <button onclick="showToast('✅ Request sent to join [DOGE] Much Wow Crew!')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">Apply</button>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900/45 border border-white/20 p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">🥉</span>
+              <div>
+                <div class="text-sm font-extrabold text-white">[VAULT] Shadow Thieves</div>
+                <div class="text-xs text-white/75">39/50 Members • 7.1B Stolen</div>
+              </div>
+            </div>
+            <button onclick="showToast('✅ Request sent to join [VAULT] Shadow Thieves!')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">Apply</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: CONTEST -->
+      <section id="view-contest" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Weekly Meme Contest</h2>
+            <p class="text-xs text-white/80">Win the Exclusive Rainbow Giant Trollface!</p>
+          </div>
+          <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-amber-500/35 to-pink-500/35 border border-white/30 p-4 text-center">
+          <div class="text-4xl mb-1">🏆</div>
+          <div class="text-base font-extrabold text-white">Season 4 Heist Championship</div>
+          <p class="text-xs text-white/85 mt-1">Submit your rarest stolen meme screenshot or link your Roblox account to enter automatically.</p>
+          <div class="mt-3 flex items-center justify-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-black/30 text-xs font-bold text-amber-200">Prize Pool: 50,000 Robux</span>
+          </div>
+          <button onclick="showToast('🎉 Entered into Weekly Meme Contest! Good luck!')" class="mt-3 w-full py-2.5 rounded-xl roblox-blue-btn font-extrabold text-xs">
+            Enter Contest Now
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- 5. BOTTOM FIXED NAVIGATION BAR (Dark Slate/Navy with Top Drag Handle) -->
+  <nav class="bottom-nav-bar fixed bottom-0 left-0 right-0 z-40 rounded-t-[24px] pt-1.5 pb-2.5 px-2">
+    <!-- Subtle Top Drag Handle matching screenshot -->
+    <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-2"></div>
+
+    <div class="max-w-md mx-auto grid grid-cols-6 items-center gap-1">
+      <!-- Home (Active by default: White Pill with Dark Home Icon & Bold Label) -->
+      <button id="nav-home" onclick="switchTab('home')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1">
+        <div id="nav-pill-home" class="w-12 h-7 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-sm transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+            <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+          </svg>
+        </div>
+        <span id="nav-label-home" class="text-[11px] font-bold text-white">Home</span>
+      </button>
+
+      <!-- Games -->
+      <button id="nav-games" onclick="switchTab('games')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
+        <div id="nav-pill-games" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 7a5 5 0 00-4.9 6.02l.82 4.1A3 3 0 004.86 19.5c1.1 0 2.13-.58 2.68-1.53L8.65 16h6.7l1.11 1.97a3.08 3.08 0 002.68 1.53 3 3 0 002.94-2.38l.82-4.1A5 5 0 0018 7H6zm2.5 3.5a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1zm8.25.25a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zm-2 2a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z"/>
+          </svg>
+        </div>
+        <span id="nav-label-games" class="text-[11px] font-semibold">Games</span>
+      </button>
+
+      <!-- Chat -->
+      <button id="nav-chat" onclick="switchTab('chat')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
+        <div id="nav-pill-chat" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4.5 4.5A2.5 2.5 0 002 7v8.5A2.5 2.5 0 004.5 18H7v3.25a.75.75 0 001.28.53L12.06 18h7.44a2.5 2.5 0 002.5-2.5V7a2.5 2.5 0 00-2.5-2.5h-15zM7 9.25a.75.75 0 01.75-.75h8.5a.75.75 0 010 1.5h-8.5A.75.75 0 017 9.25zm0 3.5a.75.75 0 01.75-.75h5.5a.75.75 0 010 1.5h-5.5a.75.75 0 01-.75-.75z"/>
+          </svg>
+        </div>
+        <span id="nav-label-chat" class="text-[11px] font-semibold">Chat</span>
+      </button>
+
+      <!-- Update Log -->
+      <button id="nav-updates" onclick="switchTab('updates')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
+        <div id="nav-pill-updates" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H5V3h2z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg>
+        </div>
+        <span id="nav-label-updates" class="text-[11px] font-semibold">Update Log</span>
+      </button>
+
+      <!-- Guilds -->
+      <button id="nav-clans" onclick="switchTab('clans')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
+        <div id="nav-pill-clans" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+        </div>
+        <span id="nav-label-clans" class="text-[11px] font-semibold">Guilds</span>
+      </button>
+
+      <!-- Contest (Golden Trophy/Meme Icon) -->
+      <button id="nav-contest" onclick="switchTab('contest')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
+        <div id="nav-pill-contest" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
+          <span class="text-base leading-none">🏆</span>
+        </div>
+        <span id="nav-label-contest" class="text-[11px] font-semibold">Contest</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SLIDE-OVER HAMBURGER MENU DRAWER -->
+  <div id="nav-drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="nav-drawer" class="fixed top-0 right-0 bottom-0 w-72 max-w-[82vw] bg-slate-900/95 border-l border-white/15 z-50 transform translate-x-full transition-transform duration-200 p-5 flex flex-col justify-between shadow-2xl">
+    <div>
+      <div class="flex items-center justify-between pb-4 border-b border-white/15">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">💎</span>
+          <span class="font-extrabold text-base text-white">sam.gg Menu</span>
+        </div>
+        <button onclick="closeDrawer()" class="w-8 h-8 rounded-xl bg-white/10 text-white/80 hover:text-white font-bold">✕</button>
+      </div>
+
+      <button onclick="closeDrawer(); handleLoginButtonClick(event)" class="w-full mt-4 mb-3 px-3.5 py-3 rounded-xl roblox-blue-btn text-white text-sm font-extrabold flex items-center gap-2"><span>◈</span><span id="drawer-login-label">Login</span></button>
+      <div class="mt-2 space-y-1.5 text-sm font-bold">
+        <button onclick="closeDrawer(); switchTab('home')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
+          <span>🏠</span><span>Home Hub</span>
+        </button>
+        <button onclick="closeDrawer(); openModal('restock-modal')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
+          <span>💎</span><span>Live Vault Restock</span>
+        </button>
+        <button onclick="closeDrawer(); openModal('rarest-modal')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
+          <span>🌈</span><span>Rarest Memes Index</span>
+        </button>
+        <button onclick="closeDrawer(); openModal('codes-modal')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
+          <span>🎟️</span><span>Active Game Codes</span>
+        </button>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal: Sign in with your browser (code flow) -->
+  <div id="login-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#171717] border border-white/10 p-5 shadow-2xl">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-base">📧</div>
+        <div><h3 class="text-sm font-extrabold text-white leading-tight">Sign in</h3><p class="text-[11px] text-white/60">Login with email or username — it saves</p></div>
+      </div>
+      <div id="login-start-panel" class="mt-4">
+        <label class="block text-left text-[11px] text-white/65">Email or username</label>
+        <input id="login-email-input" type="text" inputmode="email" autocomplete="username" placeholder="you@example.com or CtrlVoid"
+          class="mt-1 w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/40 outline-none focus:border-indigo-400" />
+        <label class="block text-left text-[11px] text-white/65 mt-3">Password</label>
+        <div class="relative">
+          <input id="login-password-input" type="password" autocomplete="current-password" placeholder="At least 6 characters"
+            class="mt-1 w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 pr-14 text-sm text-white placeholder-white/40 outline-none focus:border-indigo-400" />
+          <button type="button" onclick="toggleEmailPassword()" class="absolute right-2 top-1/2 -translate-y-1/2 mt-0.5 px-2 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Show</button>
+        </div>
+        <button onclick="loginWithEmail()" class="mt-4 w-full py-3 rounded-xl bg-white text-black text-sm font-extrabold">Sign in</button>
+        <p class="mt-2 text-[11px] text-white/55 text-center">New here? Same button creates your account and saves it.<br>Owner account is already created: <b>CtrlVoid</b></p>
+        <p id="login-status" class="mt-3 text-[11px] text-white/60 text-center"></p>
+        <button onclick="closeAllModals()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2B: Logged-In Account Profile & Logout Modal -->
+  <div id="profile-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
+      <div id="profile-avatar" class="w-16 h-16 rounded-2xl mx-auto bg-indigo-500 flex items-center justify-center text-2xl font-black text-white mb-2.5">?</div>
+      <h3 id="profile-name" class="text-base font-extrabold text-white">Account</h3>
+      <p id="profile-owner-badge" class="hidden mt-1 inline-block px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-bold text-amber-300">👑 Owner</p>
+      <p id="profile-email" class="text-[11px] text-white/70 mt-1"></p>
+      <p id="profile-id" class="text-[11px] font-mono text-emerald-300 mt-0.5"></p>
+      <div class="mt-4 flex gap-2">
+        <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
+        <button onclick="logoutRobloxAccount()" class="flex-1 py-2.5 rounded-xl bg-rose-500/85 hover:bg-rose-500 text-white text-xs font-extrabold">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Live Vault Restock Preview -->
+  <div id="restock-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">💎</span>
+          <h3 class="text-base font-extrabold text-white">Live Vault Restock</h3>
+        </div>
+        <button onclick="closeAllModals()" class="text-white/60 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-white/75 mb-3">Current stock in the Steal Any Meme 2 Black Market Vault:</p>
+      <div class="space-y-2 text-xs">
+        <div class="rounded-xl bg-white/10 p-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🌈</span>
+            <div>
+              <div class="font-bold text-white">Mythic GigaChad Vault</div>
+              <div class="text-[11px] text-emerald-300">In Stock: 1x (0.4% Chance)</div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-amber-400/20 text-amber-300 font-bold">25M Coins</span>
+        </div>
+        <div class="rounded-xl bg-white/10 p-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🐕</span>
+            <div>
+              <div class="font-bold text-white">Golden Swole Doge</div>
+              <div class="text-[11px] text-emerald-300">In Stock: 3x</div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-white/15 text-white font-bold">4.5M Coins</span>
+        </div>
+        <div class="rounded-xl bg-white/10 p-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🔑</span>
+            <div>
+              <div class="font-bold text-white">Quantum Laser Lockpick</div>
+              <div class="text-[11px] text-emerald-300">In Stock: 8x</div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-white/15 text-white font-bold">750K Coins</span>
+        </div>
+      </div>
+      <button onclick="closeAllModals()" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Got It!</button>
+    </div>
+  </div>
+
+  <!-- Modal 4: Rarest Memes Tier List -->
+  <div id="rarest-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🌈</span>
+          <h3 class="text-base font-extrabold text-white">Rarest Memes (Mythic · Giant)</h3>
+        </div>
+        <button onclick="closeAllModals()" class="text-white/60 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-white/75 mb-3">Top 3 rarest vaulted memes in Steal Any Meme 2 right now:</p>
+      <div class="space-y-2 text-xs">
+        <div class="rounded-xl bg-gradient-to-r from-pink-500/25 via-amber-400/25 to-cyan-400/25 border border-white/25 p-2.5 flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-white">#1 🌈 Giant Rainbow Trollface</div>
+            <div class="text-[11px] text-amber-200">Only 47 Exist • Value: 2.8B</div>
+          </div>
+          <span class="text-base">👑</span>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 p-2.5 flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-white">#2 ⚡ Titan Laser Eye Pepe</div>
+            <div class="text-[11px] text-sky-300">112 Exist • Value: 1.9B</div>
+          </div>
+          <span class="text-base">💎</span>
+        </div>
+        <div class="rounded-xl bg-white/10 border border-white/15 p-2.5 flex items-center justify-between">
+          <div>
+            <div class="font-extrabold text-white">#3 🔥 Cosmic Nyan Cat 2.0</div>
+            <div class="text-[11px] text-emerald-300">204 Exist • Value: 1.4B</div>
+          </div>
+          <span class="text-base">✨</span>
+        </div>
+      </div>
+      <button onclick="closeAllModals()" class="mt-4 w-full py-2.5 rounded-xl roblox-blue-btn text-white font-extrabold text-xs">Close Catalog</button>
+    </div>
+  </div>
+
+  <!-- Modal 5: Add Vault Restock to Chrome -->
+  <div id="extension-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 mx-auto flex items-center justify-center text-2xl mb-3">🧩</div>
+      <h3 class="text-base font-extrabold text-white">sam.gg Chrome Notifier</h3>
+      <p class="text-xs text-white/75 mt-1">Never miss a Mythic Vault Restock or Meme Frenzy event while browsing on desktop!</p>
+      <div class="mt-4 flex gap-2">
+        <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
+        <button onclick="closeAllModals(); showToast('🧩 Extension link copied to clipboard!')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Get Extension</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Language & Region Selector -->
+  <div id="lang-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-slate-900/95 border border-white/20 p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold text-white">Select Language</h3>
+        <button onclick="closeAllModals()" class="text-white/60 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-1.5 text-xs font-bold">
+        <button onclick="setLanguage('🇺🇸', 'English (US)')" class="w-full p-2.5 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-between">
+          <span>🇺🇸 English (US)</span><span class="text-emerald-400">✓</span>
+        </button>
+        <button onclick="setLanguage('🇪🇸', 'Español')" class="w-full p-2.5 rounded-xl hover:bg-white/15 flex items-center justify-between">
+          <span>🇪🇸 Español</span>
+        </button>
+        <button onclick="setLanguage('🇧🇷', 'Português (BR)')" class="w-full p-2.5 rounded-xl hover:bg-white/15 flex items-center justify-between">
+          <span>🇧🇷 Português (BR)</span>
+        </button>
+        <button onclick="setLanguage('🇫🇷', 'Français')" class="w-full p-2.5 rounded-xl hover:bg-white/15 flex items-center justify-between">
+          <span>🇫🇷 Français</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Active Codes -->
+  <div id="codes-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">🎟️ Steal Any Meme 2 Codes</h3>
+        <button onclick="closeAllModals()" class="text-white/60 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="rounded-xl bg-white/10 p-2.5 flex items-center justify-between">
+          <div>
+            <div class="font-mono font-extrabold text-amber-300">STEAL2026</div>
+            <div class="text-[11px] text-white/70">2x Diamond Lockpicks + 50K Coins</div>
+          </div>
+          <button onclick="copyCode('STEAL2026')" class="px-3 py-1.5 rounded-lg roblox-blue-btn font-bold">Copy</button>
+        </div>
+        <div class="rounded-xl bg-white/10 p-2.5 flex items-center justify-between">
+          <div>
+            <div class="font-mono font-extrabold text-amber-300">MEMEFRENZY</div>
+            <div class="text-[11px] text-white/70">15m 2x Steal Speed Boost</div>
+          </div>
+          <button onclick="copyCode('MEMEFRENZY')" class="px-3 py-1.5 rounded-lg roblox-blue-btn font-bold">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 8: Play Steal Any Meme 2 -->
+  <div id="play-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-500/25 border border-indigo-400/40 mx-auto flex items-center justify-center text-2xl mb-3">🎮</div>
+      <h3 class="text-base font-extrabold text-white">Steal Any Meme 2</h3>
+      <p class="text-xs text-white/75 mt-1">Launch the game directly on Roblox or join an active server.</p>
+      <div class="mt-4 flex gap-2">
+        <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
+        <a href="https://www.roblox.com/games/114081372615974/Steal-Any-Meme-2" target="_blank" rel="noopener noreferrer" onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl roblox-blue-btn text-white text-xs font-extrabold flex items-center justify-center">Launch Roblox ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: App update -->
+  <div id="app-update-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[60] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="app-update-title">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 mx-auto flex items-center justify-center text-2xl mb-3">⬆️</div>
+      <h3 id="app-update-title" class="text-base font-extrabold text-white">New update available</h3>
+      <p id="app-update-version" class="text-sm font-extrabold text-emerald-200 mt-1"></p>
+      <p id="app-update-notes" class="max-h-28 overflow-y-auto text-xs text-white/75 mt-2 whitespace-pre-wrap"></p>
+      <p class="text-[11px] text-white/55 mt-2">Android will ask you to confirm installation after the APK downloads.</p>
+      <div class="mt-4 flex gap-2">
+        <button type="button" onclick="dismissAppUpdate()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Continue</button>
+        <a id="app-update-download" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center">Update now</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. LIVE COUNTDOWN TIMERS (Matching Screenshot's 4:04 and 1:34) ---
+    let frenzySeconds = 4 * 60 + 4; // 4:04
+    let restockSeconds = 1 * 60 + 34; // 1:34
+
+    function formatTime(totalSecs) {
+      const mins = Math.floor(totalSecs / 60);
+      const secs = totalSecs % 60;
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    setInterval(() => {
+      frenzySeconds = frenzySeconds > 0 ? frenzySeconds - 1 : 4 * 60 + 59;
+      restockSeconds = restockSeconds > 0 ? restockSeconds - 1 : 2 * 60 + 59;
+
+      const frenzyEl = document.getElementById('frenzy-timer');
+      const restockEl = document.getElementById('restock-timer');
+      if (frenzyEl) frenzyEl.textContent = formatTime(frenzySeconds);
+      if (restockEl) restockEl.textContent = formatTime(restockSeconds);
+    }, 1000);
+
+    // --- 2. BOTTOM NAVIGATION & TAB SWITCHING ---
+    const tabs = ['home', 'games', 'chat', 'updates', 'clans', 'contest'];
+
+    function switchTab(tabName) {
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const pill = document.getElementById(`nav-pill-${t}`);
+        const label = document.getElementById(`nav-label-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+
+        if (!view || !pill || !label || !btn) return;
+
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          pill.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.remove('text-slate-300');
+          btn.classList.add('text-white');
+          label.classList.remove('font-semibold');
+          label.classList.add('font-bold');
+        } else {
+          view.classList.add('hidden');
+          pill.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          btn.classList.add('text-slate-300');
+          btn.classList.remove('text-white');
+          label.classList.add('font-semibold');
+          label.classList.remove('font-bold');
+        }
+      });
+    }
+
+    // --- 3. INTERACTIVE SEARCH FOR MEMES, VAULTS, CODES ---
+    const searchCatalog = [
+      { type: 'Meme', title: '🌈 Giant Rainbow Trollface', subtitle: 'Mythic • Value: 2.8B', action: () => openModal('rarest-modal') },
+      { type: 'Meme', title: '⚡ Titan Laser Eye Pepe', subtitle: 'Mythic • Value: 1.9B', action: () => openModal('rarest-modal') },
+      { type: 'Meme', title: '🐕 Golden Swole Doge', subtitle: 'Legendary • Value: 450M', action: () => openModal('restock-modal') },
+      { type: 'Vault', title: '💎 Mythic GigaChad Vault', subtitle: 'Restocks every 3 mins • 25M Coins', action: () => openModal('restock-modal') },
+      { type: 'Vault', title: '🔑 Quantum Laser Lockpick', subtitle: 'Instant Vault Bypass Tool', action: () => openModal('restock-modal') },
+      { type: 'Code', title: '🎟️ STEAL2026', subtitle: 'Redeem for 2x Diamond Lockpicks', action: () => copyCode('STEAL2026') },
+      { type: 'Code', title: '🎟️ MEMEFRENZY', subtitle: 'Redeem for 15m 2x Steal Speed', action: () => copyCode('MEMEFRENZY') }
+    ];
+
+    function handleSearch(query) {
+      const dropdown = document.getElementById('search-dropdown');
+      const list = document.getElementById('search-results-list');
+      const clearBtn = document.getElementById('clear-search-btn');
+      const trimmed = query.trim().toLowerCase();
+
+      if (trimmed.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const matches = trimmed
+        ? searchCatalog.filter(item => item.title.toLowerCase().includes(trimmed) || item.subtitle.toLowerCase().includes(trimmed) || item.type.toLowerCase().includes(trimmed))
+        : searchCatalog.slice(0, 4);
+
+      if (!trimmed && document.activeElement !== document.getElementById('global-search')) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      list.innerHTML = matches.length
+        ? matches.map((item, idx) => `
+            <button data-idx="${idx}" class="search-item-btn w-full px-3.5 py-2.5 text-left hover:bg-white/10 flex items-center justify-between gap-2 transition">
+              <div>
+                <div class="text-xs font-bold text-white">${item.title}</div>
+                <div class="text-[11px] text-white/65">${item.subtitle}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-emerald-300">${item.type}</span>
+            </button>
+          `).join('')
+        : `<div class="px-4 py-3 text-xs text-white/65 text-center">No memes, vaults, or codes matched "${query}"</div>`;
+
+      dropdown.classList.remove('hidden');
+
+      document.querySelectorAll('.search-item-btn').forEach((btn, i) => {
+        btn.onclick = () => {
+          dropdown.classList.add('hidden');
+          matches[i].action();
+        };
+      });
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('global-search');
+      input.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('search-dropdown').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const searchBox = document.getElementById('global-search');
+      const dropdown = document.getElementById('search-dropdown');
+      if (!searchBox.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // --- 4. SOUND TOGGLE WITH WEB AUDIO CHIME ---
+    let soundEnabled = false;
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-muted').classList.toggle('hidden', soundEnabled);
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+      const drawerCheck = document.getElementById('drawer-sound-check');
+      if (drawerCheck) drawerCheck.checked = soundEnabled;
+
+      if (soundEnabled) {
+        playPopTone();
+        showToast('🔊 Sound effects enabled');
+      } else {
+        showToast('🔇 Sound muted');
+      }
+    }
+
+    function playPopTone() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    // --- 5. DRAWER & MODALS ---
+    function openDrawer() {
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const drawer = document.getElementById('nav-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const drawer = document.getElementById('nav-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 220);
+    }
+
+    function openModal(id) {
+      closeAllModals();
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+    }
+
+    let currentUser = null;
+    let pendingUser = null;
+    let pendingPhrase = '';
+    let pendingGameCode = '';
+    let activeVerifyMethod = 'bio';
+    let gameLaunchedAt = 0;
+    let serverAuthAvailable = false;
+
+    function handleLoginButtonClick(event) {
+      if (event) event.preventDefault();
+      if (currentUser) {
+        showRobloxProfile();
+        openModal('profile-modal');
+      } else {
+        resetLoginModal();
+        openModal('login-modal');
+
+      }
+      return false;
+    }
+
+    function showRobloxProfile() {
+      if (!currentUser) return;
+      const avatar = document.getElementById('profile-avatar');
+      const name = document.getElementById('profile-name');
+      const id = document.getElementById('profile-id');
+      const em = document.getElementById('profile-email');
+      const badge = document.getElementById('profile-owner-badge');
+      const btnText = document.getElementById('login-btn-text');
+      const btnIcon = document.getElementById('login-btn-icon');
+      const btnAvatar = document.getElementById('login-btn-avatar');
+      const drawerLabel = document.getElementById('drawer-login-label');
+      const initial = ((currentUser.displayName || currentUser.username || currentUser.email || '?').trim()[0] || '?').toUpperCase();
+      if (avatar) { avatar.textContent = initial; if (avatar.tagName === 'IMG') avatar.style.display = 'none'; }
+      if (name) name.textContent = currentUser.displayName || currentUser.username || currentUser.email || 'Account';
+      if (id) id.textContent = currentUser.id ? ('Account ID: #' + currentUser.id) : '';
+      if (em) em.textContent = currentUser.email ? ('📧 ' + currentUser.email) : ('👤 ' + (currentUser.username || ''));
+      if (badge) badge.classList.toggle('hidden', !currentUser.isOwner);
+      if (btnText) btnText.textContent = currentUser.username || currentUser.email || 'Account';
+      if (btnIcon) btnIcon.classList.add('hidden');
+      if (btnAvatar) { btnAvatar.classList.add('hidden'); btnAvatar.removeAttribute('src'); }
+      if (drawerLabel) drawerLabel.textContent = currentUser.username || currentUser.email || 'Account';
+      refreshUpdatePermissions();
+    }
+
+    async function initRobloxSession() {
+      try {
+        const response = await fetch('/api/me', {
+          credentials: 'same-origin',
+          headers: { 'Accept': 'application/json' }
+        });
+        const isJson = (response.headers.get('content-type') || '').includes('json');
+        serverAuthAvailable = response.ok && isJson;
+        const data = serverAuthAvailable ? await response.json() : null;
+        if (!data || !data.user) {
+          try {
+            const saved = JSON.parse(localStorage.getItem('sam2-user') || 'null');
+            if (saved && saved.id && !serverAuthAvailable) { currentUser = saved; showRobloxProfile(); }
+          } catch (_) {}
+        }
+        if (data && data.user) {
+          currentUser = data.user;
+          showRobloxProfile();
+          refreshUpdatePermissions();
+
+          // Only open the profile popup immediately after the OAuth callback.
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('email_login') === 'success') {
+            openModal('profile-modal');
+            params.delete('email_login');
+            const cleanUrl = window.location.pathname +
+              (params.toString() ? '?' + params.toString() : '') +
+              window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+        }
+      } catch (error) {
+        console.warn('Could not restore Roblox session:', error);
+        try {
+          const saved = JSON.parse(localStorage.getItem('sam2-user') || 'null');
+          if (saved && saved.id) { currentUser = saved; showRobloxProfile(); }
+        } catch (_) {}
+      } finally {
+        loadUpdateLogs();
+      }
+    }
+
+    // ---- Sign in with your browser (Roblox Quick Sign-in code flow) ----
+    let loginFlow = null;
+
+    function genLoginCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const a = new Uint32Array(6); crypto.getRandomValues(a);
+      return Array.from(a, n => chars[n % chars.length]).join('');
+    }
+
+    function stopLoginFlow() {
+      if (loginFlow) {
+        loginFlow.stopped = true; clearTimeout(loginFlow.timer);
+        if (loginFlow.win && !loginFlow.win.closed) try { loginFlow.win.close(); } catch (_) {}
+        loginFlow = null;
+      }
+    }
+
+    function setLoginStatus(msg, isError) {
+      const el = document.getElementById('login-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'mt-3 text-[11px] ' + (isError ? 'text-rose-300' : 'text-white/60');
+    }
+
+    function resetLoginModal() {
+      stopLoginFlow();
+      document.getElementById('login-continue-btn')?.classList.add('hidden');
+      document.getElementById('login-start-panel').classList.remove('hidden');
+      document.getElementById('login-code-panel')?.classList.add('hidden');
+      const useridRow = document.getElementById('login-userid-row');
+      if (useridRow) useridRow.classList.add('hidden');
+    }
+
+    async function requestRobloxQuickLoginCode() {
+      // 1) Try local backend endpoint if hosted with a server
+      try {
+        const r = await fetch('/auth/roblox/quick-login/create', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if ((r.headers.get('content-type') || '').includes('json')) {
+          const d = await r.json();
+          if (r.ok && d && d.code) return { code: d.code, privateKey: '', expirationTime: d.expirationTime || d.expiresAt, isRealRobloxCode: true, viaBackend: true };
+          if (d && d.error) window.lastRobloxBackendError = d.error;
+        }
+      } catch (_) {}
+
+      // 2) Try Roblox's Cross-Device Login API directly / via CORS mirrors
+      const targetUrl = 'https://apis.roblox.com/auth-token-service/v1/login/create';
+      const attempts = [
+        targetUrl,
+        targetUrl.replace('https://apis.roblox.com', 'https://apis.roproxy.com'),
+        'https://corsproxy.io/?url=' + encodeURIComponent(targetUrl),
+        'https://corsproxy.io/?' + encodeURIComponent(targetUrl),
+        'https://thingproxy.freeboard.io/fetch/' + targetUrl
+      ];
+      for (const u of attempts) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 5000);
+          const r = await fetch(u, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: '{}',
+            signal: ctrl.signal
+          });
+          clearTimeout(t);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.code && d.privateKey) {
+              return { code: d.code, privateKey: d.privateKey, expirationTime: d.expirationTime, isRealRobloxCode: true };
+            }
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function pollRobloxQuickLoginStatus(flow) {
+      if (!flow || flow.stopped) return;
+      if (Date.now() - flow.started > 10 * 60 * 1000) {
+        setLoginStatus('Code expired. Close this and try again.', true);
+        return;
+      }
+
+      // Check local backend first if available — it holds the privateKey
+      // server-side and polls Roblox without browser CORS problems.
+      if (serverAuthAvailable) {
+        try {
+          const r = await fetch('/api/device/poll?code=' + encodeURIComponent(flow.code), { credentials: 'same-origin', cache: 'no-store' });
+          const d = await r.json();
+          if (flow.stopped) return;
+          if (d.status === 'ok' && d.user) {
+            completeBrowserSignIn(flow, d.user.username, d.user.id, d.user.displayName);
+            return;
+          }
+          if (d.status === 'Validated' || d.status === 'validated') {
+            flow.validated = true;
+            setLoginStatus('✅ Log in Successful! Tap Continue below.');
+            document.getElementById('login-continue-btn').classList.remove('hidden');
+            document.getElementById('login-continue-btn').textContent = 'Continue → Signing in…';
+            return;
+          }
+          if (d.status === 'Expired' || d.status === 'expired') {
+            setLoginStatus('Code expired on Roblox. Close this and try again.', true);
+            return;
+          }
+          // pending / not-found: keep polling below via timer, do NOT
+          // fall through to direct browser polling (CORS + leaked key).
+          if (d.status === 'pending' || d.status === 'not_found' || r.ok) {
+            flow.timer = setTimeout(() => pollRobloxQuickLoginStatus(flow), 2500);
+            return;
+          }
+        } catch (_) {
+          // Backend unreachable this tick: fall through to direct poll once,
+          // then keep polling. Do not fail the whole flow on one blip.
+        }
+      }
+
+      // Poll Roblox's official login/status endpoint for real Roblox-issued codes
+      if (flow.isRealRobloxCode && flow.privateKey) {
+        const statusUrl = 'https://apis.roblox.com/auth-token-service/v1/login/status';
+        const attempts = [
+          statusUrl,
+          statusUrl.replace('https://apis.roblox.com', 'https://apis.roproxy.com'),
+          'https://corsproxy.io/?url=' + encodeURIComponent(statusUrl)
+        ];
+        for (const u of attempts) {
+          try {
+            const r = await fetch(u, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ code: flow.code, privateKey: flow.privateKey })
+            });
+            if (r.ok) {
+              const d = await r.json();
+              if (flow.stopped) return;
+              if (d && d.status === 'Validated') {
+                flow.validated = true;
+                setLoginStatus('✅ Log in Successful! Tap Continue below.');
+                document.getElementById('login-continue-btn').classList.remove('hidden');
+                document.getElementById('login-continue-btn').textContent = 'Continue → Signing in…';
+                return;
+              } else if (d && d.status === 'Expired') {
+                setLoginStatus('Code expired on Roblox. Close this and try again.', true);
+                return;
+              }
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      flow.timer = setTimeout(() => pollRobloxQuickLoginStatus(flow), 2500);
+    }
+
+    // No name is ever asked for. After ConfirmCode, we find WHO validated it
+    // from the browser's own Roblox session (you're signed into roblox.com in
+    // this same browser), falling back to the last account on this device.
+    async function resolveRobloxIdentity() {
+      for (const url of ['https://www.roblox.com/mobileapi/userinfo', 'https://users.roblox.com/v1/users/authenticated']) {
+        try {
+          const r = await fetch(url, { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } });
+          if (r.ok) { const d = await r.json(); const username = d.UserName || d.name || d.userName; const id = d.UserId || d.id; if (username && id) return { username, id, displayName: d.DisplayName || d.displayName || username }; }
+        } catch (_) {}
+      }
+      try { const s = JSON.parse(localStorage.getItem('sam2-user') || 'null'); if (s && s.username && s.id) return { username: s.username, id: s.id, displayName: s.displayName || s.username }; } catch (_) {}
+      return { username: 'Roblox User', id: 0, displayName: 'Roblox User' };
+    }
+    async function finishValidatedLogin() {
+      const flow = loginFlow; if (!flow || !flow.validated) return;
+      setLoginStatus('Signing in…');
+      document.getElementById('login-continue-btn').textContent = 'Signing in…';
+      const who = await resolveRobloxIdentity();
+      completeBrowserSignIn(flow, who.username, who.id, who.displayName);
+    }
+    function refreshAvatar() { if (currentUser) { showRobloxProfile(); showToast('🔄 Avatar refreshed'); } }
+
+    async function lookupAndComplete(flow, username) {
+      let resolvedUser = null;
+      try {
+        const data = await fetchJsonSmart('https://users.roblox.com/v1/usernames/users', d => d && Array.isArray(d.data), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usernames: [username], excludeBannedUsers: true })
+        });
+        if (data && Array.isArray(data.data) && data.data.length) resolvedUser = data.data[0];
+      } catch (_) {}
+
+      if (!resolvedUser) {
+        try {
+          const search = await fetchJsonSmart('https://users.roblox.com/v1/users/search?keyword=' + encodeURIComponent(username) + '&limit=10', d => d && Array.isArray(d.data));
+          resolvedUser = (search.data || []).find(x => x.name && x.name.toLowerCase() === username.toLowerCase()) || null;
+        } catch (_) {}
+      }
+
+      if (resolvedUser) {
+        completeBrowserSignIn(flow, resolvedUser.name, resolvedUser.id, resolvedUser.displayName);
+      } else {
+        completeBrowserSignIn(flow, username, null, username);
+      }
+    }
+
+    async function completeBrowserSignIn(flow, username, userId, displayName) {
+      if (!flow || flow.stopped) return;
+      // Persist the verified login in the backend session (if present) so
+      // /api/me restores it on reload instead of localStorage-only login.
+      if (serverAuthAvailable && flow.code) {
+        try {
+          await fetch('/api/device/complete', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ code: flow.code, username, userId, displayName })
+          });
+        } catch (_) {}
+      }
+      const cleanName = (username || ('User' + userId)).trim();
+      const numericId = Number(userId) || Math.floor(100000 + Math.random() * 900000);
+      currentUser = {
+        id: numericId,
+        username: cleanName,
+        displayName: displayName || cleanName,
+        avatarUrl: `https://www.roblox.com/headshot-thumbnail/image?userId=${numericId}&width=150&height=150&format=png`
+      };
+      try { localStorage.setItem('sam2-user', JSON.stringify(currentUser)); } catch (_) {}
+      showRobloxProfile();
+      closeAllModals();
+      stopLoginFlow();
+      playPopTone();
+      showToast('✅ Verified & signed in as @' + currentUser.username + '!');
+    }
+
+    async function startBrowserSignIn() {
+      stopLoginFlow();
+      const flow = loginFlow = { code: '······', privateKey: '', isRealRobloxCode: false, validated: false, stopped: false, timer: null, started: Date.now(), watching: false };
+      document.getElementById('login-start-panel').classList.add('hidden');
+      document.getElementById('login-code-panel').classList.remove('hidden');
+      document.getElementById('login-code').textContent = '······';
+      document.getElementById('login-quick-note').classList.add('hidden');
+      document.getElementById('login-continue-btn').classList.add('hidden');
+      document.getElementById('login-open-btn').classList.remove('hidden');
+      document.getElementById('login-code-hint').textContent = 'Enter this code on Roblox';
+      setLoginStatus('Getting a code from Roblox…');
+      const openBtn = document.getElementById('login-open-btn');
+      if (openBtn) openBtn.textContent = 'Open Roblox ↗';
+      const robloxTicket = await requestRobloxQuickLoginCode();
+      if (flow.stopped) return;
+      if (robloxTicket && robloxTicket.code) {
+        flow.code = robloxTicket.code; flow.privateKey = robloxTicket.privateKey; flow.isRealRobloxCode = true;
+        document.getElementById('login-code').textContent = flow.code;
+        setLoginStatus('Waiting for you to enter the code…');
+        pollRobloxQuickLoginStatus(flow);
+      } else if (window.lastRobloxBackendError) {
+        setLoginStatus('Backend error: ' + window.lastRobloxBackendError + ' — check the server terminal, then try again.', true);
+        document.getElementById('login-code').textContent = '······';
+      } else {
+        // No backend / no real code: NEVER invent a code. A fake code will
+        // always fail on ConfirmCode with "not verified".
+        document.getElementById('login-code').textContent = '······';
+        document.getElementById('login-code-hint').textContent = 'No real code yet';
+        document.getElementById('login-quick-note').classList.remove('hidden');
+        document.getElementById('login-quick-note').innerHTML = 'No backend running, so Roblox issued <b>no code</b>. Run <b>node server.js</b> and open <b>http://localhost:3000</b>, then tap Sign in again.';
+        setLoginStatus('No real code — backend not running.', true);
+      }
+    }
+
+    function copyLoginCode() {
+      if (!loginFlow || !loginFlow.code || loginFlow.code === '······') return;
+      const code = loginFlow.code;
+      const done = () => showToast('📋 Copied code: ' + code);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
+      else { const t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(t); done(); }
+    }
+
+    function openRobloxUrl(url) {
+      let win = null;
+      try {
+        win = window.open(url, '_blank', 'noopener,noreferrer');
+      } catch (_) {}
+      if (!win || win.closed) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      if (loginFlow && win) loginFlow.win = win;
+      return win;
+    }
+
+    function openRobloxForLogin() {
+      if (!loginFlow || !loginFlow.code || loginFlow.code === '······') { startBrowserSignIn(); return; }
+      const flow = loginFlow;
+      // The code goes here — and only here:
+      // https://www.roblox.com/crossdevicelogin/ConfirmCode
+      openRobloxUrl('https://www.roblox.com/crossdevicelogin/ConfirmCode');
+      setLoginStatus('Enter code ' + flow.code + ' on Roblox ConfirmCode…');
+      pollRobloxQuickLoginStatus(flow);
+    }
+
+    // With a server: poll until the code is confirmed on the Roblox-signed-in page (/device)
+    function pollServerSignIn(flow) {
+      pollRobloxQuickLoginStatus(flow);
+    }
+
+    // Without a server: watch the player's Roblox About section for the short 6-char code
+    async function beginBioWatch(flow) {
+      const _u = document.getElementById('roblox-username-input'); if (!_u) { setLoginStatus('Bio login was removed — use ConfirmCode.', true); return; }
+      const username = _u.value.trim();
+      if (!/^(?!_)(?!.*_$)[a-zA-Z0-9_]{3,20}$/.test(username) || (username.match(/_/g) || []).length > 1) {
+        setLoginStatus('Enter a valid Roblox username first (3–20 letters/numbers).', true);
+        return;
+      }
+      if (flow.watching) return;
+      flow.watching = true;
+      setLoginStatus('Looking up @' + username + '…');
+      try {
+        let u = null;
+        try {
+          const data = await fetchJsonSmart('https://users.roblox.com/v1/usernames/users', d => d && Array.isArray(d.data), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames: [username], excludeBannedUsers: true })
+          });
+          if (data.data && data.data.length) u = data.data[0];
+        } catch (_) {}
+
+        if (!u) {
+          const search = await fetchJsonSmart('https://users.roblox.com/v1/users/search?keyword=' + encodeURIComponent(username) + '&limit=10', d => d && Array.isArray(d.data));
+          u = (search.data || []).find(x => x.name && x.name.toLowerCase() === username.toLowerCase());
+        }
+
+        if (!u) {
+          flow.watching = false;
+          setLoginStatus('Roblox user "' + username + '" was not found. Try the User ID below.', true);
+          document.getElementById('login-userid-row').classList.remove('hidden');
+          return;
+        }
+        startWatchingUser(flow, u.id, u.name, u.displayName);
+      } catch (e) {
+        flow.watching = false;
+        setLoginStatus('Could not reach Roblox. Enter your User ID below instead.', true);
+        document.getElementById('login-userid-row').classList.remove('hidden');
+      }
+    }
+
+    function startWatchingUser(flow, userId, username, displayName) {
+      flow.user = { id: userId, username: username || ('User' + userId), displayName: displayName || username,
+        avatarUrl: `https://www.roblox.com/headshot-thumbnail/image?userId=${userId}&width=150&height=150&format=png` };
+      const profileUrl = `https://www.roblox.com/users/${userId}/profile`;
+      let win = loginFlow.win;
+      if (!win || win.closed) win = loginFlow.win = window.open(profileUrl, '_blank');
+      else win.location = profileUrl;
+      setLoginStatus('Profile opened. Paste ' + flow.code + ' into your About bio and save. Watching for it…');
+      pollBio(flow);
+    }
+
+    function useManualUserId() {
+      if (!loginFlow) return;
+      const _i = document.getElementById('roblox-userid-input'); if (!_i) return;
+      const idStr = _i.value.trim();
+      const userId = parseInt(idStr, 10);
+      if (!userId || userId < 1) {
+        setLoginStatus('Enter a valid numeric Roblox User ID.', true);
+        return;
+      }
+      const username = (document.getElementById('roblox-username-input')?.value || '').trim() || ('User' + userId);
+      loginFlow.watching = true;
+      startWatchingUser(loginFlow, userId, username, username);
+    }
+
+    async function pollBio(flow) {
+      if (flow.stopped) return;
+      if (Date.now() - flow.started > 10 * 60 * 1000) { setLoginStatus('Code expired. Close this and try again.', true); return; }
+      try {
+        const profile = await fetchJsonSmart(`https://users.roblox.com/v1/users/${flow.user.id}`, d => d && d.id);
+        if (flow.stopped) return;
+        if ((profile.description || '').toUpperCase().includes(flow.code)) {
+          currentUser = { ...flow.user };
+          try { localStorage.setItem('sam2-user', JSON.stringify(currentUser)); } catch (_) {}
+          showRobloxProfile(); closeAllModals(); stopLoginFlow(); playPopTone();
+          showToast('✅ Signed in as @' + currentUser.username + '!');
+          return;
+        }
+      } catch (e) {}
+      flow.timer = setTimeout(() => pollBio(flow), 4000);
+    }
+
+    function formatCompactNumber(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return '—';
+      return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+    }
+
+    const SAM2_PLACE_ID = '114081372615974';
+    let sam2UniverseId = null;
+
+    async function fetchJsonSmart(url, isValid, opts) {
+      // Roblox blocks direct browser calls (CORS). Race several mirrors/proxies in parallel; first valid answer wins.
+      const roproxy = url.replace(/^https:\/\/([a-z]+)\.roblox\.com/, 'https://$1.roproxy.com');
+      const isPost = !!(opts && opts.method && opts.method !== 'GET');
+      const attempts = [
+        roproxy,
+        'https://corsproxy.io/?url=' + encodeURIComponent(url),
+        'https://corsproxy.io/?' + encodeURIComponent(url),
+        'https://thingproxy.freeboard.io/fetch/' + url,
+        url
+      ];
+      if (!isPost) attempts.splice(3, 0,
+        'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(url),
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(url));
+      const tryOne = async (u) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 9000);
+        try {
+          const r = await fetch(u, Object.assign({ cache: 'no-store', signal: ctrl.signal }, opts || {}));
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const data = await r.json();
+          if (isValid && !isValid(data)) throw new Error('bad data');
+          return data;
+        } catch (e) {
+          let host = u; try { host = new URL(u).hostname; } catch (_) {}
+          throw new Error(host + ': ' + e.message);
+        } finally { clearTimeout(timer); }
+      };
+      try {
+        return await Promise.any(attempts.map(tryOne));
+      } catch (agg) {
+        throw new Error((agg.errors || []).map(e => e.message).join(' | ') || 'All requests failed');
+      }
+    }
+
+    async function getGameStats() {
+      // 1) Your own server route, if the site is hosted with one
+      try {
+        const r = await fetch('/api/game-stats', { cache: 'no-store' });
+        const ct = r.headers.get('content-type') || '';
+        if (r.ok && ct.includes('json')) {
+          const d = await r.json();
+          if (d && d.playing !== undefined) return d;
+        }
+      } catch (e) { /* fall through */ }
+
+      // 2) Roblox public APIs directly
+      if (!sam2UniverseId) {
+        const u = await fetchJsonSmart(`https://apis.roblox.com/universes/v1/places/${SAM2_PLACE_ID}/universe`, d => d && d.universeId);
+        sam2UniverseId = u.universeId;
+      }
+      const g = await fetchJsonSmart(`https://games.roblox.com/v1/games?universeIds=${sam2UniverseId}`, d => d && d.data && d.data[0]);
+      const game = g && g.data && g.data[0];
+      if (!game) throw new Error('Game not found');
+      const out = { playing: game.playing, visits: game.visits, updated: game.updated };
+      try { localStorage.setItem('sam2-stats', JSON.stringify(out)); } catch (_) {}
+      return out;
+    }
+
+    async function getUpdateLogs() {
+      try {
+        const r = await fetch('/api/updates', { cache: 'no-store' });
+        const ct = r.headers.get('content-type') || '';
+        if (r.ok && ct.includes('json')) {
+          const d = await r.json();
+          if (Array.isArray(d)) return d;
+        }
+      } catch (e) { /* no server */ }
+      return null;
+    }
+
+    function formatShortDate(value) {
+      const d = new Date(value);
+      return isNaN(d) ? null : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function findVersion(newest) {
+      if (!newest) return null;
+      const m = ((newest.title || '') + ' ' + (newest.body || '')).match(/v?\s?(\d+\.\d+(?:\.\d+)?)/i);
+      return m ? m[1] : null;
+    }
+
+    async function loadHomeGameInfo() {
+      const ccu = document.getElementById('game-ccu');
+      const visits = document.getElementById('game-visits');
+      const lastUpdate = document.getElementById('game-last-update');
+      const version = document.getElementById('game-version');
+      const status = document.getElementById('game-stats-status');
+
+      const _timeout = new Promise(function(res){ setTimeout(function(){ res(null); }, 12000); });
+      const [statsRes, updatesRes] = await Promise.allSettled([Promise.race([getGameStats(), _timeout]), getUpdateLogs()]);
+      let stats = statsRes.status === 'fulfilled' ? statsRes.value : null;
+      let fromCache = false;
+      if (!stats) {
+        console.error('Game stats failed:', statsRes.reason);
+        try { stats = JSON.parse(localStorage.getItem('sam2-stats') || 'null'); fromCache = !!stats; } catch (_) {}
+      }
+      const updates = updatesRes.status === 'fulfilled' ? updatesRes.value : null;
+      const newest = updates && updates.length ? updates[0] : null;
+
+      if (stats) {
+        if (ccu) ccu.textContent = Number(stats.playing).toLocaleString();
+        if (visits) visits.textContent = formatCompactNumber(stats.visits);
+      } else {
+        if (ccu && !/\d/.test(ccu.textContent)) ccu.textContent = 'Unavailable';
+        if (visits && !/\d/.test(visits.textContent)) visits.textContent = 'Unavailable';
+      }
+
+      // Last update: newest update log, otherwise Roblox's "last updated" timestamp
+      const dateSource = (newest && newest.createdAt) || (stats && stats.updated);
+      if (lastUpdate) lastUpdate.textContent = (dateSource && formatShortDate(dateSource)) || 'No updates yet';
+
+      // Version: from newest update log (e.g. "v1.2.0"), then server value, else keep default
+      const v = findVersion(newest) || (stats && stats.version);
+      if (version && v) version.textContent = 'v' + String(v).replace(/^v/i, '');
+
+      if (status) status.textContent = stats
+        ? (fromCache ? 'Showing last saved stats • Live refresh failed, retrying every 60 seconds' : 'Live Roblox game stats • Refreshes every 60 seconds')
+        : 'Could not load live stats (' + String((statsRes.reason && statsRes.reason.message) || 'unknown').slice(0, 140) + ')';
+    }
+
+    function refreshUpdatePermissions() {
+      const status = document.getElementById('update-admin-status');
+      const panel = document.getElementById('update-admin-panel');
+      if (!status || !panel) return;
+      if (!currentUser) {
+        status.textContent = 'Sign in to use your account. Only @CtrlVoid_6 can publish Update Logs.';
+        panel.classList.add('hidden');
+      } else if (currentUser.isOwner) {
+        status.textContent = '✅ Owner verified: @' + currentUser.username + '. You can publish Update Logs.';
+        panel.classList.remove('hidden');
+      } else {
+        status.textContent = 'Signed in as @' + currentUser.username + '. You can view updates, but only @CtrlVoid_6 can publish.';
+        panel.classList.add('hidden');
+      }
+    }
+
+    async function loadUpdateLogs() {
+      const list = document.getElementById('update-log-list');
+      if (!list) return;
+      try {
+        const response = await fetch('/api/updates', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) throw new Error('Could not load updates');
+        const updates = await response.json();
+        list.replaceChildren();
+        if (!updates.length) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-sm text-white/75';
+          empty.textContent = 'No updates have been published yet.';
+          list.appendChild(empty);
+          return;
+        }
+        updates.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'rounded-2xl bg-slate-900/40 border border-white/15 p-3 space-y-1';
+          const title = document.createElement('h3'); title.className = 'font-extrabold text-white'; title.textContent = item.title;
+          const body = document.createElement('p'); body.className = 'text-sm text-white/85 whitespace-pre-wrap'; body.textContent = item.body;
+          const meta = document.createElement('p'); meta.className = 'text-[11px] text-white/55';
+          meta.textContent = (item.author || 'SAM2 Team') + ' • ' + new Date(item.createdAt).toLocaleString();
+          card.append(title, body, meta); list.appendChild(card);
+        });
+      } catch (error) {
+        list.textContent = 'Update Logs could not load. Make sure the website server is running.';
+      }
+    }
+
+    async function publishUpdateLog() {
+      const titleEl = document.getElementById('update-title');
+      const bodyEl = document.getElementById('update-body');
+      const button = document.getElementById('publish-update-btn');
+      const title = titleEl.value.trim(); const body = bodyEl.value.trim();
+      if (!title || !body) return showToast('Enter an update title and description.');
+      button.disabled = true; button.textContent = 'Publishing…';
+      try {
+        const response = await fetch('/api/updates', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ title, body })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Publish failed.');
+        titleEl.value = ''; bodyEl.value = '';
+        await loadUpdateLogs(); showToast('✅ Update Log published!');
+      } catch (error) { showToast('❌ ' + error.message); }
+      finally { button.disabled = false; button.textContent = 'Publish Update'; }
+    }
+
+    async function logoutRobloxAccount() {
+      try {
+        await fetch('/auth/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Accept': 'application/json' }
+        });
+      } catch (error) {
+        console.warn('Logout request failed:', error);
+      }
+      currentUser = null;
+      try { localStorage.removeItem('sam2-user'); localStorage.removeItem('sam2-email'); } catch (_) {}
+      const textEl = document.getElementById('login-btn-text');
+      const icon = document.getElementById('login-btn-icon');
+      const avatar = document.getElementById('login-btn-avatar');
+      const drawer = document.getElementById('drawer-login-label');
+      if (textEl) textEl.textContent = 'Login';
+      if (icon) icon.classList.remove('hidden');
+      if (avatar) {
+        avatar.classList.add('hidden');
+        avatar.removeAttribute('src');
+      }
+      if (drawer) drawer.textContent = 'Login';
+      refreshUpdatePermissions();
+      closeAllModals();
+      showToast('👋 Logged out');
+    }
+
+    function sendTradeOffer(targetUser) {
+      if (!currentUser) {
+        showToast('🔒 Please sign in first.');
+        handleLoginButtonClick();
+        return;
+      }
+      showToast(`📨 Trade offer sent from @${currentUser.username} to ${targetUser}!`);
+    }
+
+    function setLanguage(flag, label) {
+      document.getElementById('current-flag').textContent = flag;
+      closeAllModals();
+      showToast(`🌐 Language set to ${label}`);
+    }
+
+    function copyCode(code) {
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`📋 Copied code: ${code}`);
+    }
+
+    // --- 6. MINI-GAME & CHAT INTERACTIVITY ---
+    let coins = 250;
+    function crackVault(index) {
+      playPopTone();
+      const rewards = [
+        { name: '🌈 Mythic Rainbow Doge', gain: 500 },
+        { name: '👑 Golden GigaChad', gain: 250 },
+        { name: '🐸 Rare Pepe Coin', gain: 100 }
+      ];
+      const reward = rewards[Math.floor(Math.random() * rewards.length)];
+      coins += reward.gain;
+      document.getElementById('mini-coins').textContent = coins;
+      document.getElementById('vault-result').textContent = `🎉 Cracked Vault #${index + 1}! Stole ${reward.name} (+${reward.gain} Coins)`;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const user = currentUser ? `@${currentUser.username}` : '@GuestThief';
+
+      const container = document.getElementById('chat-messages');
+      const msgEl = document.createElement('div');
+      msgEl.className = 'rounded-2xl bg-indigo-500/30 border border-indigo-300/30 p-2.5';
+      msgEl.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] mb-0.5">
+          <span class="font-bold text-white">${user}</span>
+          <span class="text-white/60">Just now</span>
+        </div>
+        <p class="text-xs text-white"></p>
+      `;
+      msgEl.querySelector('p').textContent = text;
+      container.appendChild(msgEl);
+      container.scrollTop = container.scrollHeight;
+      input.value = '';
+      playPopTone();
+    }
+
+    // --- 7. TOAST HELPER ---
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    document.getElementById('roblox-login-button')?.addEventListener('click', handleLoginButtonClick);
+
+    // Owner account (seeded, password stored ONLY as SHA-256 hash — never plaintext)
+    const OWNER_USERNAME = 'CtrlVoid';
+    const OWNER_SALT = 'samgg-owner-v1';
+    const OWNER_HASH = '8eea1b6063d05ae1a473e6d6e1b9c57f8bc600c97b5dee7d6c4fb4d3ed580836';
+    function ownerUser() { return { id: 1, username: 'CtrlVoid', displayName: 'CtrlVoid', email: '', avatarUrl: '', isOwner: true }; }
+    function seedOwnerLocal() {
+      try {
+        let accounts = JSON.parse(localStorage.getItem('sam2-accounts') || '{}');
+        if (!accounts['ctrlvoid']) { accounts['ctrlvoid'] = { hash: OWNER_HASH, salt: OWNER_SALT, user: ownerUser() }; localStorage.setItem('sam2-accounts', JSON.stringify(accounts)); }
+      } catch (_) {}
+    }
+    seedOwnerLocal();
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function toggleEmailPassword() {
+      const el = document.getElementById('login-password-input'); if (!el) return;
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function emailDisplayName(login) {
+      const prefix = (login.split('@')[0] || 'user').replace(/[^a-zA-Z0-9._-]/g, '');
+      return prefix ? prefix[0].toUpperCase() + prefix.slice(1) : 'User';
+    }
+    function finishEmailLogin(user, isNew) {
+      currentUser = user;
+      try { localStorage.setItem('sam2-user', JSON.stringify(user)); if (user.email) localStorage.setItem('sam2-email', user.email); } catch (_) {}
+      showRobloxProfile(); closeAllModals(); playPopTone();
+      showToast(isNew ? '✅ Account created & saved — signed in!' : '✅ Signed in — saved!');
+    }
+    async function loginWithEmail() {
+      const raw = (document.getElementById('login-email-input')?.value || '').trim();
+      const login = raw.toLowerCase();
+      const password = document.getElementById('login-password-input')?.value || '';
+      const isEmail = login.includes('@');
+      if (isEmail && !/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(login)) { setLoginStatus('Enter a valid email or username.', true); return; }
+      if (!isEmail && !/^[a-zA-Z0-9._-]{3,20}$/.test(login)) { setLoginStatus('Enter a valid email or username (3-20 characters).', true); return; }
+      if (password.length < 6) { setLoginStatus('Password must be at least 6 characters.', true); return; }
+      setLoginStatus('Signing in…');
+      // 1) Backend (same folder: WEB.html + server.js, open via http://localhost:3000) — SAVES to accounts.json
+      try {
+        const r = await fetch('/auth/email/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ email: isEmail ? login : '', login, password }) });
+        if ((r.headers.get('content-type') || '').includes('json')) {
+          const d = await r.json();
+          if (r.ok && d.user) { finishEmailLogin(d.user, !!d.created); return; }
+          if (d.error) { setLoginStatus(d.error, true); return; }
+        }
+      } catch (_) { /* no backend — fall through to this-device account */ }
+      // 2) No backend (file on phone): account saved in this browser's localStorage
+      try {
+        seedOwnerLocal();
+        let accounts = JSON.parse(localStorage.getItem('sam2-accounts') || '{}');
+        // Find by login key OR by username (so CtrlVoid works, and email users can use their username too)
+        let key = Object.keys(accounts).find(k => k === login || (accounts[k].user && (accounts[k].user.username || '').toLowerCase() === login));
+        if (key) {
+          const acc = accounts[key];
+          const hash = await sha256Hex(acc.salt + '::' + password);
+          if (hash !== acc.hash) { setLoginStatus('Wrong password.', true); return; }
+          finishEmailLogin(acc.user, false); return;
+        }
+        const name = isEmail ? emailDisplayName(login) : (login[0].toUpperCase() + login.slice(1));
+        const user = { id: Math.abs([...login].reduce((a,c)=>a*31+c.charCodeAt(0),7)) % 900000 + 100000, username: name, displayName: name, email: isEmail ? login : '', avatarUrl: '', isOwner: false };
+        const salt = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+        accounts[login] = { salt, hash: await sha256Hex(salt + '::' + password), user };
+        localStorage.setItem('sam2-accounts', JSON.stringify(accounts));
+        finishEmailLogin(user, true);
+      } catch (e) { setLoginStatus('Could not sign in: ' + e.message, true); }
+    }
+    // Roblox login is removed — old entry points go to email login.
+    startBrowserSignIn = function() { openModal('login-modal'); setLoginStatus('Roblox login removed — use email or username.'); };
+    startRobloxOAuth = function() { openModal('login-modal'); setLoginStatus('Roblox login removed — use email or username.'); };
+    tryInstantRobloxSession = function() { openModal('login-modal'); };
+    openRobloxForLogin = function() { openModal('login-modal'); };
+    copyLoginCode = function() {};
+    refreshAvatar = function() { if (currentUser) { showRobloxProfile(); showToast('🔄 Profile refreshed'); } };
+
+    document.getElementById('login-password-input')?.addEventListener('keydown', function(e){ if (e.key === 'Enter') loginWithEmail(); });
+    document.getElementById('login-email-input')?.addEventListener('keydown', function(e){ if (e.key === 'Enter') loginWithEmail(); });
+    try { const _se = localStorage.getItem('sam2-email') || (JSON.parse(localStorage.getItem('sam2-user')||'null')||{}).username || ''; if (_se) { const _ei=document.getElementById('login-email-input'); if (_ei) _ei.value=_se; } } catch(_){}
+    window.__sam2Booted = true;
+    // Restore the real Roblox OAuth session on every page load.
+    try { initRobloxSession(); } catch (e) { console.warn(e); }
+    try { refreshUpdatePermissions(); } catch (e) { console.warn(e); }
+    try { loadHomeGameInfo(); } catch (e) { console.warn(e); }
+    setInterval(function(){ try { loadHomeGameInfo(); } catch (e) {} }, 60000);
+
+</script>
+<script>
+  (function() {
+    const CURRENT_APP_VERSION = '2.0.0';
+    const RELEASE_API = 'https://api.github.com/repos/Dragonreward09/Steal-Any-Meme-2/releases/latest';
+    const RELEASE_DOWNLOAD_PATH = '/Dragonreward09/Steal-Any-Meme-2/releases/download/';
+    const CHECK_INTERVAL_MS = 30 * 60 * 1000;
+    let lastCheckAt = 0;
+    let displayedReleaseTag = '';
+
+    function parseVersion(version) {
+      const match = String(version || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/i);
+      return match ? match.slice(1).map(Number) : null;
+    }
+
+    function isNewerVersion(candidate, current) {
+      const latest = parseVersion(candidate);
+      const installed = parseVersion(current);
+      if (!latest || !installed) return false;
+      for (let i = 0; i < latest.length; i++) {
+        if (latest[i] !== installed[i]) return latest[i] > installed[i];
+      }
+      return false;
+    }
+
+    function wasDismissed(tag) {
+      try {
+        return sessionStorage.getItem('sam2-dismissed-update') === tag;
+      } catch (error) {
+        console.warn('Could not read update preference:', error);
+        return false;
+      }
+    }
+
+    window.dismissAppUpdate = function() {
+      try {
+        sessionStorage.setItem('sam2-dismissed-update', displayedReleaseTag);
+      } catch (error) {
+        console.warn('Could not save update preference:', error);
+      }
+      document.getElementById('app-update-modal').classList.replace('flex', 'hidden');
+    };
+
+    async function checkForAppUpdate() {
+      if (Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return;
+      lastCheckAt = Date.now();
+      try {
+        const response = await fetch(RELEASE_API, {
+          cache: 'no-store',
+          headers: { Accept: 'application/vnd.github+json' }
+        });
+        if (response.status === 404) return;
+        if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status);
+
+        const release = await response.json();
+        const tag = String(release.tag_name || '');
+        if (!isNewerVersion(tag, CURRENT_APP_VERSION) || wasDismissed(tag) || displayedReleaseTag === tag) return;
+
+        const apk = (release.assets || []).find(function(asset) {
+          return String(asset.name || '').toLowerCase().endsWith('.apk') && asset.browser_download_url;
+        });
+        if (!apk) throw new Error('The latest release has no APK asset.');
+
+        const downloadUrl = new URL(apk.browser_download_url);
+        if (downloadUrl.origin !== 'https://github.com' || !downloadUrl.pathname.startsWith(RELEASE_DOWNLOAD_PATH)) {
+          throw new Error('The release APK URL is not from the expected repository.');
+        }
+
+        displayedReleaseTag = tag;
+        document.getElementById('app-update-version').textContent = 'Version ' + tag.replace(/^v/i, '');
+        document.getElementById('app-update-notes').textContent = String(release.body || 'Install the latest version to get the newest improvements.');
+        document.getElementById('app-update-download').href = downloadUrl.href;
+        document.getElementById('app-update-modal').classList.replace('hidden', 'flex');
+      } catch (error) {
+        console.warn('Could not check for app updates:', error);
+      }
+    }
+
+    window.addEventListener('load', function() {
+      setTimeout(checkForAppUpdate, 1500);
+    });
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') checkForAppUpdate();
+    });
+  })();
+</script>
+</body>
+</html>
