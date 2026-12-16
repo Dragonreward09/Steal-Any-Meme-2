@@ -1,4 +1,4 @@
 {
-  "version": "2.1.0",
-  "notes": "Adds the owner welcome screen and PWA install controls."
+  "version": "2.4.0",
+  "notes": "Fixes APK packaging so Android can load the app launcher."
 }
