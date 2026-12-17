@@ -1,4 +1,4 @@
 {
-  "version": "3.6.0",
-  "notes": "Packages the v3.6 companion page in the Android app and removes the hard-coded offline owner password."
+  "version": "3.6.1",
+  "notes": "Fixes account sign-up and login fallback when hosted without authentication routes, and reports local account storage failures."
 }

@@ -1297,7 +1297,13 @@
       if (w) { w.textContent = 'Offline mode — accounts save on this device only. Run node server.js + http://localhost:3000 to share accounts with everyone.'; w.classList.remove('hidden'); }
     }
     function localGetUsers() { try { const v = JSON.parse(localStorage.getItem('sam2-local-users') || 'null'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
-    function localSaveUsers(list) { try { localStorage.setItem('sam2-local-users', JSON.stringify(list)); } catch (_) {} }
+    function localSaveUsers(list) {
+      try {
+        localStorage.setItem('sam2-local-users', JSON.stringify(list));
+      } catch (_) {
+        throw new Error('Could not save this account on this device. Free up storage and try again.');
+      }
+    }
     function localOwnerPassword() { try { return localStorage.getItem('sam2-owner-password') || ''; } catch (_) { return ''; } }
     function publicLocalUser(u) { return { id: u.id, username: u.username, email: u.email || '', avatarUrl: u.avatarUrl || '', isOwner: !!u.isOwner, createdAt: u.createdAt }; }
     async function hashLocalPw(password, salt) {
@@ -1335,6 +1341,11 @@
       return publicLocalUser(user);
     }
 
+    function isUnavailableAuthResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      return [404, 405, 501].includes(response.status) || (response.ok && !contentType.includes('json'));
+    }
+
     function applySamUser(user) {
       currentUser = user;
       try { localStorage.setItem('sam2-user', JSON.stringify(user)); } catch (_) {}
@@ -1355,6 +1366,7 @@
           try {
             const r = await fetch('/auth/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ login, password }) });
             const d = await r.json().catch(() => ({}));
+            if (isUnavailableAuthResponse(r)) throw new Error('OLD_SERVER');
             if (!r.ok) throw new Error(d.error || 'Login failed.');
             if (!d.user) throw new Error('OLD_SERVER');
             user = d.user;
@@ -1386,6 +1398,7 @@
           try {
             const r = await fetch('/auth/register', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ username, email, password }) });
             const d = await r.json().catch(() => ({}));
+            if (isUnavailableAuthResponse(r)) throw new Error('OLD_SERVER');
             if (!r.ok) throw new Error(d.error || 'Could not create account.');
             if (!d.user) throw new Error('OLD_SERVER');
             user = d.user;
