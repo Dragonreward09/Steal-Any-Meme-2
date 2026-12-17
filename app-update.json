@@ -1,4 +1,4 @@
 {
-  "version": "2.4.0",
-  "notes": "Fixes APK packaging so Android can load the app launcher."
+  "version": "3.6.0",
+  "notes": "Packages the v3.6 companion page in the Android app and removes the hard-coded offline owner password."
 }

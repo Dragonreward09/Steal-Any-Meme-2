@@ -226,10 +226,45 @@
     #owner-intro .intro-icon{animation:ownerIntroFloat 3s ease-in-out infinite, ownerIntroGlow 2.4s ease-in-out infinite}
     #owner-intro .star{animation:ownerIntroTwinkle 2s ease-in-out infinite}
   </style>
-<style>html{background:#0b0618} body{background:#0b0618 url("/bg-cherry.jpg") center/cover fixed !important}</style>
+<style>html{background:#0b0618} body{background:#0b0618 url("/bg-cherry.jpg") center/cover fixed}</style>
 </head>
 <body class="select-none pb-28">
-  <img id="bg-img" src="/bg-cherry.jpg" alt="" onerror="this.style.display='none'" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none" />
+
+  <!-- Update Ready — like Rustudio: Update ready / Downloading / Do you want to update? -->
+  <div id="update-toast" style="display:none;position:fixed;right:12px;top:12px;z-index:9999;width:min(320px,calc(100vw - 24px));background:#18181b;border-left:4px solid #2563eb;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);color:#fff;padding:12px">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex gap-2 min-w-0">
+        <img src="/icon-512.png" onerror="if(!this.dataset.fellback){this.dataset.fellback='1';this.src='/bg-cherry.jpg'}else{this.style.display='none'}" style="width:32px;height:32px;border-radius:8px;flex-shrink:0" />
+        <div class="min-w-0">
+          <div id="update-toast-title" class="text-sm font-extrabold">Update ready</div>
+          <div id="update-toast-sub" class="text-[12px] text-white/70 leading-snug"></div>
+          <div id="update-toast-progress-wrap" style="display:none;margin-top:8px">
+            <div style="height:6px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden"><div id="update-toast-bar" style="height:100%;width:0%;background:#2563eb;border-radius:999px"></div></div>
+            <div id="update-toast-progress-text" class="text-[11px] text-white/60 mt-1">0.0 of 39.6 MB</div>
+          </div>
+        </div>
+      </div>
+      <button onclick="dismissUpdateToast()" style="background:none;border:none;color:rgba(255,255,255,.6);font-size:16px;line-height:1">×</button>
+    </div>
+    <div id="update-toast-actions" class="flex justify-end gap-2 mt-2">
+      <button onclick="dismissUpdateToast()" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold">Close</button>
+      <button id="update-toast-btn" onclick="startUpdateDownload()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-xs font-extrabold">Update</button>
+    </div>
+  </div>
+  <!-- Android-style confirm: Do you want to update this app? -->
+  <div id="update-confirm" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:20px">
+    <div style="background:#fff;color:#111;border-radius:28px;padding:24px;max-width:360px;width:100%;text-align:left">
+      <div class="flex items-center gap-2"><img src="/icon-512.png" onerror="if(!this.dataset.fellback){this.dataset.fellback='1';this.src='/bg-cherry.jpg'}else{this.style.display='none'}" style="width:32px;height:32px;border-radius:8px" /><b style="font-size:20px">Steal Any Meme 2</b></div>
+      <p style="font-size:22px;line-height:1.3;margin:16px 0 0">Do you want to update this app?</p>
+      <p id="update-confirm-sub" class="text-sm text-black/60 mt-1"></p>
+      <div style="display:flex;border-top:1px solid #eee;margin-top:20px">
+        <button onclick="cancelUpdateConfirm()" style="flex:1;background:none;border:none;border-right:1px solid #eee;padding:14px 0;font-size:18px;font-weight:700">Cancel</button>
+        <button onclick="finishUpdateInstall()" style="flex:1;background:none;border:none;padding:14px 0;font-size:18px;font-weight:700">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <img id="bg-img" src="/bg-cherry.jpg" alt="" onerror="if(!this.dataset.fellback){this.dataset.fellback='1';this.style.display='none'}" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none" />
 
   <div id="bg-overlay" style="position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,5,30,.45),rgba(10,5,30,.55));pointer-events:none"></div>
 
@@ -247,7 +282,7 @@
       <span style="position:absolute;right:6%;bottom:12%;font-size:26px;opacity:.7">☁️</span>
     </div>
     <div class="intro-card" style="position:relative;text-align:center;max-width:380px;width:100%">
-      <img class="intro-icon" src="/icon-512.png" alt="Steal Any Meme 2" style="width:130px;height:130px;border-radius:32px;border:3px solid #facc15;object-fit:cover;margin:0 auto" onerror="this.style.display='none'" />
+      <img class="intro-icon" src="/icon-512.png" alt="Steal Any Meme 2" style="width:130px;height:130px;border-radius:32px;border:3px solid #facc15;object-fit:cover;margin:0 auto" onerror="if(!this.dataset.fellback){this.dataset.fellback='1';this.src='/bg-cherry.jpg'}else{this.style.display='none'}" />
       <div style="margin-top:14px;display:inline-block;background:rgba(250,204,21,.15);border:1px solid rgba(250,204,21,.5);color:#facc15;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800">👑 OWNER</div>
       <h2 style="margin:12px 0 0;color:#fff;font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1.1">WELCOME BACK,<br/>CtrlVoid</h2>
       <p style="margin:8px 0 0;color:rgba(255,255,255,.75);font-size:13px;line-height:1.5">Owner of <b style="color:#fff">Steal Any Meme 2</b> • sam.gg<br/>Your vault • Your updates • Your app</p>
@@ -297,11 +332,11 @@
         <span>Open Steal Any Meme 2</span>
       </a>
 
-      <!-- Roblox account login -->
-      <button id="roblox-login-button" onclick="handleLoginButtonClick(event)" class="roblox-blue-btn h-11 w-11 rounded-2xl flex items-center justify-center gap-1 text-white font-extrabold text-xs shrink-0" aria-label="Login with Roblox" title="Login with Roblox">
+      <!-- sam.gg account login -->
+      <button id="roblox-login-button" onclick="handleLoginButtonClick(event)" class="roblox-blue-btn h-11 w-11 rounded-2xl flex items-center justify-center gap-1 text-white font-extrabold text-xs shrink-0" aria-label="Login / Create Account" title="Login / Create Account">
         <img id="login-btn-avatar" class="hidden w-6 h-6 rounded-full object-cover" alt="" />
         <svg id="login-btn-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5.16 0 .16 18.93 18.84 24 23.84 5.07 5.16 0Zm8.86 15.21-5.23-1.43 1.42-5.23 5.23 1.43-1.42 5.23Z"/></svg>
-        <span id="login-btn-text" class="sr-only">Roblox Login</span>
+        <span id="login-btn-text" class="sr-only">sam.gg Login</span>
       </button>
 
       <!-- Sound Mute/Unmute Toggle Button -->
@@ -515,69 +550,13 @@
         </section>
       </main>
 
-      <!-- SECONDARY TAB VIEWS (Hidden by default, shown when user taps Games, Server, Update Log, Clans, or Contest) -->
+      <!-- SECONDARY TAB VIEWS (Hidden by default, shown when user taps Server, Update Log, Clans, or Contest) -->
 
-      <!-- VIEW: GAMES / MINI-GAMES & VIP SERVERS -->
-      <section id="view-games" class="hidden main-glass-card rounded-[28px] p-4 relative z-20 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-extrabold text-white">Meme Heist & Mini-Games</h2>
-            <p class="text-xs text-white/80">Play quick meme challenges or join fast-restock servers</p>
-          </div>
-          <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
-        </div>
-
-        <!-- Interactive Mini-Game: Crack the Meme Vault -->
-        <div class="rounded-2xl bg-slate-900/45 border border-white/20 p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">🎮 Live Mini-Game</span>
-            <span class="text-xs font-bold text-emerald-300">Coins: <span id="mini-coins">250</span> 🪙</span>
-          </div>
-          <p class="text-sm font-bold text-white mb-1">Tap the Glowing Meme Vault before it locks!</p>
-          <p class="text-xs text-white/75 mb-3">Steal rare memes to boost your sam.gg collector rank.</p>
-          <div class="grid grid-cols-3 gap-2.5" id="vault-grid">
-            <button onclick="crackVault(0)" class="vault-box h-20 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 flex flex-col items-center justify-center transition active:scale-95">
-              <span class="text-2xl">🔒</span>
-              <span class="text-[11px] font-bold mt-1">Vault #1</span>
-            </button>
-            <button onclick="crackVault(1)" class="vault-box h-20 rounded-2xl bg-amber-400/30 hover:bg-amber-400/40 border border-amber-300/60 flex flex-col items-center justify-center transition active:scale-95">
-              <span class="text-2xl">✨</span>
-              <span class="text-[11px] font-bold mt-1 text-amber-200">Vault #2</span>
-            </button>
-            <button onclick="crackVault(2)" class="vault-box h-20 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 flex flex-col items-center justify-center transition active:scale-95">
-              <span class="text-2xl">🔒</span>
-              <span class="text-[11px] font-bold mt-1">Vault #3</span>
-            </button>
-          </div>
-          <p id="vault-result" class="text-xs font-semibold text-center text-emerald-200 mt-2.5">Pick a vault to crack open a meme!</p>
-        </div>
-
-        <!-- Active VIP Servers -->
-        <div class="space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-white/85 px-1">Active 2x Luck Servers</h3>
-          <div class="rounded-2xl bg-white/15 border border-white/20 p-3 flex items-center justify-between">
-            <div>
-              <div class="text-sm font-bold flex items-center gap-1.5"><span>🇺🇸</span> US-East Mythic Grind #4</div>
-              <div class="text-xs text-white/75">11/12 Players • Meme Frenzy Active</div>
-            </div>
-            <button onclick="openModal('play-modal')" class="roblox-blue-btn px-3.5 py-2 rounded-xl text-xs font-bold">Join</button>
-          </div>
-          <div class="rounded-2xl bg-white/15 border border-white/20 p-3 flex items-center justify-between">
-            <div>
-              <div class="text-sm font-bold flex items-center gap-1.5"><span>🇪🇺</span> EU-Central Vault Hunters #2</div>
-              <div class="text-xs text-white/75">9/12 Players • 3x Golden Vaults</div>
-            </div>
-            <button onclick="openModal('play-modal')" class="roblox-blue-btn px-3.5 py-2 rounded-xl text-xs font-bold">Join</button>
-          </div>
-        </div>
-      </section>
-
-      
       <!-- VIEW: DISCORD-LIKE SERVER -->
       <section id="view-server" class="hidden main-glass-card rounded-[28px] p-0 relative z-20 overflow-hidden">
         <div class="flex items-center justify-between px-3 py-2.5 bg-[#1e1f22]/90 border-b border-white/10">
           <div class="flex items-center gap-2">
-            <img src="/icon-512.png" onerror="this.style.display='none'" style="width:28px;height:28px;border-radius:8px" />
+            <img src="/icon-512.png" onerror="if(!this.dataset.fellback){this.dataset.fellback='1';this.src='/bg-cherry.jpg'}else{this.style.display='none'}" style="width:28px;height:28px;border-radius:8px" />
             <div><div class="text-sm font-extrabold text-white leading-none">Steal Any Meme 2</div><div class="text-[10px] text-emerald-300">● <span id="server-online">Online</span> • Discord-style Server</div></div>
           </div>
           <button onclick="switchTab('home')" class="glass-btn px-3 py-1 rounded-xl text-xs font-bold">← Home</button>
@@ -610,12 +589,23 @@
           <div><h2 class="text-lg font-extrabold text-white">📢 Update Log</h2><p class="text-xs text-white/80">Latest Steal Any Meme 2 announcements</p></div>
           <button onclick="switchTab('home')" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-bold">← Home</button>
         </div>
-        <div id="update-admin-status" class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-xs text-white/80">Sign in with Roblox. Only @CtrlVoid_6 can publish Update Logs.</div>
+        <div id="update-admin-status" class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-xs text-white/80">Sign in with your sam.gg account. Only @CtrlVoid can publish Update Logs.</div>
         <div id="update-admin-panel" class="hidden rounded-2xl bg-slate-900/45 border border-emerald-300/30 p-3 space-y-2">
           <div class="text-sm font-extrabold text-emerald-200">Admin — Add an update</div>
+          <input id="update-version" maxlength="20" placeholder="Version e.g. 0.11.2 (optional — leave empty to keep current)" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/60">
           <input id="update-title" maxlength="100" placeholder="Update title" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/60">
           <textarea id="update-body" maxlength="3000" rows="4" placeholder="Write your update..." class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/60"></textarea>
           <button id="publish-update-btn" onclick="publishUpdateLog()" class="roblox-blue-btn w-full rounded-xl py-2.5 text-sm font-extrabold">Publish Update</button>
+          <div class="pt-2 mt-2 border-t border-white/15 space-y-2">
+            <div class="text-sm font-extrabold text-emerald-200">🎨 Background — Owner only, live for everyone</div>
+            <p class="text-[11px] text-white/60">Pick a photo from your storage. With the server it goes live for everyone. On your phone alone it sets the background on this device.</p>
+            <img id="bg-preview" src="/bg-cherry.jpg" alt="" class="w-full h-28 object-cover rounded-xl border border-white/20" />
+            <input id="bg-file-input" type="file" accept="image/*" class="hidden" onchange="previewBackgroundFile(event)" />
+            <button onclick="document.getElementById('bg-file-input').click()" class="w-full rounded-xl py-2.5 text-sm font-extrabold bg-white/15 border border-white/25">📁 Choose background from storage</button>
+            <button id="bg-upload-btn" onclick="uploadBackground()" class="roblox-blue-btn w-full rounded-xl py-2.5 text-sm font-extrabold">Upload &amp; Set Live Globally</button>
+            <button onclick="resetBackground()" class="w-full rounded-xl py-2 text-xs font-bold bg-white/10 border border-white/20">↩ Reset to default cherry background</button>
+            <p id="bg-status" class="text-[11px] text-white/60"></p>
+          </div>
         </div>
         <div id="update-log-list" class="space-y-2"><div class="rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-sm text-white/75">Loading updates…</div></div>
       </section>
@@ -679,7 +669,7 @@
         <div class="rounded-2xl bg-gradient-to-br from-amber-500/35 to-pink-500/35 border border-white/30 p-4 text-center">
           <div class="text-4xl mb-1">🏆</div>
           <div class="text-base font-extrabold text-white">Season 4 Heist Championship</div>
-          <p class="text-xs text-white/85 mt-1">Submit your rarest stolen meme screenshot or link your Roblox account to enter automatically.</p>
+          <p class="text-xs text-white/85 mt-1">Submit your rarest stolen meme screenshot or link your sam.gg account to enter automatically.</p>
           <div class="mt-3 flex items-center justify-center gap-2">
             <span class="px-3 py-1 rounded-full bg-black/30 text-xs font-bold text-amber-200">Prize Pool: 50,000 Robux</span>
           </div>
@@ -709,16 +699,7 @@
         <span id="nav-label-home" class="text-[11px] font-bold text-white">Home</span>
       </button>
 
-      <!-- Games -->
-      <button id="nav-games" onclick="switchTab('games')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
-        <div id="nav-pill-games" class="w-12 h-7 rounded-full flex items-center justify-center transition-all">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 7a5 5 0 00-4.9 6.02l.82 4.1A3 3 0 004.86 19.5c1.1 0 2.13-.58 2.68-1.53L8.65 16h6.7l1.11 1.97a3.08 3.08 0 002.68 1.53 3 3 0 002.94-2.38l.82-4.1A5 5 0 0018 7H6zm2.5 3.5a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1zm8.25.25a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zm-2 2a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z"/>
-          </svg>
-        </div>
-        <span id="nav-label-games" class="text-[11px] font-semibold">Games</span>
-      </button>
-        <!-- Server (Discord-like) -->
+      <!-- Server (Discord-like) -->
         <button id="nav-server" onclick="switchTab('server')" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-slate-300">
           <div id="nav-pill-server" class="w-12 h-7 rounded-full flex items-center justify-center">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0015.4 3l-.7 1.5a13 13 0 00-5.4 0L8.6 3a19.8 19.8 0 00-4.9 1.4A20.3 20.3 0 00.5 18.6a19.9 19.9 0 006 3l1-1.6a12.7 12.7 0 01-1.9-.9l.5-.4a14.2 14.2 0 0012 0l.5.4a12.7 12.7 0 01-1.9.9l1 1.6a19.9 19.9 0 006-3 20.3 20.3 0 00-3.2-14.2zM8.7 15.3c-1.2 0-2.1-1-2.1-2.3S7.5 10.7 8.7 10.7s2.1 1 2.1 2.3-1 2.3-2.1 2.3zm6.6 0c-1.2 0-2.1-1-2.1-2.3s.9-2.3 2.1-2.3 2.1 1 2.1 2.3-1 2.3-2.1 2.3z"/></svg>
@@ -766,7 +747,7 @@
         <button onclick="closeDrawer()" class="w-8 h-8 rounded-xl bg-white/10 text-white/80 hover:text-white font-bold">✕</button>
       </div>
 
-      <button onclick="closeDrawer(); handleLoginButtonClick(event)" class="w-full mt-4 mb-3 px-3.5 py-3 rounded-xl roblox-blue-btn text-white text-sm font-extrabold flex items-center gap-2"><span>◈</span><span id="drawer-login-label">Login with Roblox</span></button>
+      <button onclick="closeDrawer(); handleLoginButtonClick(event)" class="w-full mt-4 mb-3 px-3.5 py-3 rounded-xl roblox-blue-btn text-white text-sm font-extrabold flex items-center gap-2"><span>◈</span><span id="drawer-login-label">Login / Create Account</span></button>
       <div class="mt-2 space-y-1.5 text-sm font-bold">
         <button onclick="closeDrawer(); switchTab('home')" class="w-full px-3.5 py-2.5 rounded-xl hover:bg-white/10 flex items-center gap-3 text-left">
           <span>🏠</span><span>Home Hub</span>
@@ -785,46 +766,50 @@
     </div>
   </aside>
 
-  <!-- Modal: Sign in with your browser (code flow) -->
+  <!-- Modal 2: sam.gg Login / Create Account (NO Roblox login) -->
   <div id="login-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-[#171717] border border-white/10 p-5 shadow-2xl">
       <div class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-base">👤</div>
-        <div><h3 class="text-sm font-extrabold text-white leading-tight">Not signed in</h3><p class="text-[11px] text-white/60">Sign in to open your places</p></div>
+        <div><h3 class="text-sm font-extrabold text-white leading-tight">sam.gg Account</h3><p class="text-[11px] text-white/60">Sign in or create a free account
+          <p class="text-[10px] font-bold text-emerald-300 mt-1">v2.1 • Offline login ON — no server needed</p></p></div>
       </div>
-      <div id="login-start-panel" class="mt-4">
-        <p class="text-[11px] text-white/55 mb-2">From a browser signed in to roblox.com</p>
-        <button onclick="startBrowserSignIn()" class="w-full py-3 rounded-xl bg-white text-black text-sm font-extrabold">Sign in with your browser</button>
-        <p class="mt-2 text-[11px] text-white/55 text-center">We never ask for your password or cookie.</p>
-        <p id="login-backend-warning" class="hidden mt-2 rounded-lg bg-amber-400/10 border border-amber-300/30 px-2 py-1.5 text-[11px] text-amber-200 text-left">Backend not detected. Real ConfirmCode needs the Node server: run <b>node server.js</b> and open http://localhost:3000 — do not open this file directly.</p>
-        <button onclick="closeAllModals()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl bg-white text-black text-sm font-extrabold">Login</button>
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl bg-white/10 text-sm font-bold">Create Account</button>
       </div>
-      <div id="login-code-panel" class="hidden mt-4 text-center">
-        <p id="login-code-hint" class="text-[11px] text-white/65">Enter this code on Roblox</p>
-        <div id="login-code" class="mt-1 text-3xl font-black tracking-[0.25em] text-white font-mono select-all">······</div>
-        <div class="mt-3 flex gap-2">
-          <button onclick="copyLoginCode()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Copy code</button>
-          <button id="login-open-btn" onclick="openRobloxForLogin()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold">Open Roblox ↗</button>
-        </div>
-        <button id="login-continue-btn" onclick="finishValidatedLogin()" class="hidden mt-2 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold">Continue → Signing in…</button>
-        <p id="login-status" class="mt-3 text-[11px] text-white/60">Waiting for you to enter the code…</p>
-        <p id="login-quick-note" class="hidden mt-2 rounded-lg bg-amber-400/10 border border-amber-300/30 px-2 py-1.5 text-[11px] text-amber-200 text-left"></p>
-        <button onclick="closeAllModals()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
-      </div>
+      <p id="auth-error" class="hidden mt-3 rounded-lg bg-rose-500/15 border border-rose-400/30 px-2 py-1.5 text-[11px] text-rose-200"></p>
+      <form id="auth-login-form" class="mt-4 space-y-2" onsubmit="submitSamLogin(event)">
+        <input id="login-username" autocomplete="username" placeholder="Username or email" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/50 outline-none" />
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="Password" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/50 outline-none" />
+        <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-white text-black text-sm font-extrabold">Sign In</button>
+        <p class="text-[11px] text-white/50 text-center">Owner? Sign in as <b>CtrlVoid</b> with your owner password.</p>
+      </form>
+      <form id="auth-register-form" class="hidden mt-4 space-y-2" onsubmit="submitSamRegister(event)">
+        <input id="register-username" autocomplete="username" maxlength="20" placeholder="Choose a username (3-20 letters/numbers)" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/50 outline-none" />
+        <input id="register-email" type="email" autocomplete="email" placeholder="Email (optional)" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/50 outline-none" />
+        <input id="register-password" type="password" autocomplete="new-password" placeholder="Password (6+ characters)" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/50 outline-none" />
+        <input id="register-password2" type="password" autocomplete="new-password" placeholder="Repeat password" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2.5 text-sm text-white placeholder-white/50 outline-none" />
+        <button id="register-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 text-white text-sm font-extrabold">Create Account</button>
+        <p class="text-[11px] text-white/50 text-center">One account per username. Your password is stored as a hash, never as plain text.</p>
+      </form>
+      <p id="login-storage-status" class="hidden mt-2 rounded-lg bg-white/5 border border-white/15 px-2 py-1.5 text-[11px] text-white/80 text-left"></p>
+      <p id="login-backend-warning" class="hidden mt-2 rounded-lg bg-amber-400/10 border border-amber-300/30 px-2 py-1.5 text-[11px] text-amber-200 text-left">Offline mode — accounts save on this device only. Run <b>node server.js</b> and open http://localhost:3000 to share accounts with everyone.</p>
+      <button onclick="closeAllModals()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
     </div>
   </div>
 
   <!-- Modal 2B: Logged-In Account Profile & Logout Modal -->
   <div id="profile-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl text-center">
-      <img id="profile-avatar" src="" alt="Roblox Avatar" class="w-16 h-16 rounded-2xl mx-auto bg-slate-800 border-2 border-indigo-400 shadow-lg object-cover mb-2.5" />
+      <img id="profile-avatar" src="" alt="Account Avatar" class="w-16 h-16 rounded-2xl mx-auto bg-slate-800 border-2 border-indigo-400 shadow-lg object-cover mb-2.5" />
       <h3 id="profile-name" class="text-base font-extrabold text-white">@Username</h3>
-      <p id="profile-id" class="text-[11px] font-mono text-emerald-300 mt-0.5">Verified Roblox ID: #0</p>
+      <p id="profile-id" class="text-[11px] font-mono text-emerald-300 mt-0.5">sam.gg Account ID: #0</p>
       <button id="owner-intro-btn" onclick="replayOwnerIntro()" class="hidden w-full mb-2 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-extrabold">▶ Play Owner Intro</button>
       <div class="mt-4 flex gap-2">
         <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Close</button>
-        <button onclick="refreshAvatar()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Refresh avatar</button>
-        <button onclick="logoutRobloxAccount()" class="flex-1 py-2.5 rounded-xl bg-rose-500/85 hover:bg-rose-500 text-white text-xs font-extrabold">Sign out</button>
+        <button onclick="showSamProfile()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Refresh avatar</button>
+        <button onclick="logoutSamAccount()" class="flex-1 py-2.5 rounded-xl bg-rose-500/85 hover:bg-rose-500 text-white text-xs font-extrabold">Sign out</button>
       </div>
     </div>
   </div>
@@ -952,7 +937,7 @@
   </div>
 
   <!-- Modal 7: Active Codes -->
-  <div id="codes-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="codes-modal" class="modal-overlay fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-white/20 p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-extrabold text-white">🎟️ Steal Any Meme 2 Codes</h3>
@@ -1013,7 +998,7 @@
     }, 1000);
 
     // --- 2. BOTTOM NAVIGATION & TAB SWITCHING ---
-    const tabs = ['home', 'games', 'server', 'updates', 'clans', 'contest'];
+    const tabs = ['home', 'server', 'updates', 'clans', 'contest'];
 
     function switchTab(tabName) {
       tabs.forEach(t => {
@@ -1167,6 +1152,11 @@
 
     function openModal(id) {
       closeAllModals();
+      // Instantly hide the drawer + its backdrop: otherwise they fade/slide over the modal for ~220ms and it looks like nothing opened.
+      try {
+        const bd = document.getElementById('nav-drawer-backdrop'); if (bd) { bd.classList.add('hidden', 'opacity-0'); }
+        const dr = document.getElementById('nav-drawer'); if (dr) { dr.classList.add('translate-x-full'); }
+      } catch (_) {}
       const modal = document.getElementById(id);
       if (modal) {
         modal.classList.remove('hidden');
@@ -1192,17 +1182,18 @@
     function handleLoginButtonClick(event) {
       if (event) event.preventDefault();
       if (currentUser) {
-        showRobloxProfile();
+        showSamProfile();
         openModal('profile-modal');
       } else {
-        resetLoginModal();
+        switchAuthTab('login'); setAuthError('');
         openModal('login-modal');
-        if (!serverAuthAvailable) { document.getElementById('login-backend-warning')?.classList.remove('hidden'); }
+        updateLoginStorageStatus();
+        if (!serverAuthAvailable) { if (isLocalFileMode()) setLocalAuthMode(); else document.getElementById('login-backend-warning')?.classList.remove('hidden'); }
       }
       return false;
     }
 
-    function showRobloxProfile() {
+    function showSamProfile() {
       if (!currentUser) return;
       const avatar = document.getElementById('profile-avatar');
       const name = document.getElementById('profile-name');
@@ -1213,20 +1204,20 @@
       const drawerLabel = document.getElementById('drawer-login-label');
 
       if (avatar) avatar.src = currentUser.avatarUrl || '';
-      if (name) name.textContent = '@' + (currentUser.username || 'Roblox User');
-      if (id) id.textContent = 'Roblox ID: #' + currentUser.id;
+      if (name) name.textContent = '@' + (currentUser.username || 'sam.gg User');
+      if (id) id.textContent = 'sam.gg ID: #' + currentUser.id;
       if (btnText) btnText.textContent = currentUser.username || 'Account';
       if (btnIcon) btnIcon.classList.add('hidden');
       if (btnAvatar) {
         btnAvatar.src = currentUser.avatarUrl || '';
         btnAvatar.classList.remove('hidden');
       }
-      if (drawerLabel) drawerLabel.textContent = '@' + (currentUser.username || 'Roblox Account');
+      if (drawerLabel) drawerLabel.textContent = '@' + (currentUser.username || 'sam.gg Account');
       var introBtn = document.getElementById('owner-intro-btn'); if (introBtn) introBtn.classList.toggle('hidden', !currentUser.isOwner);
       refreshUpdatePermissions();
     }
 
-    async function initRobloxSession() {
+    async function initSamSession() {
       try {
         const response = await fetch('/api/me', {
           credentials: 'same-origin',
@@ -1238,20 +1229,20 @@
         if (!data || !data.user) {
           try {
             const saved = JSON.parse(localStorage.getItem('sam2-user') || 'null');
-            if (saved && saved.id && !serverAuthAvailable) { currentUser = saved; showRobloxProfile(); }
+            if (saved && saved.id && !serverAuthAvailable) { currentUser = saved; showSamProfile(); }
           } catch (_) {}
         }
         if (data && data.user) {
           currentUser = data.user;
           showOwnerIntro(); // owner intro on session restore
-          showRobloxProfile();
+          showSamProfile();
           refreshUpdatePermissions();
 
           // Only open the profile popup immediately after the OAuth callback.
           const params = new URLSearchParams(window.location.search);
-          if (params.get('roblox_login') === 'success') {
+          if (params.get('sam_login') === 'success') {
             openModal('profile-modal');
-            params.delete('roblox_login');
+            params.delete('sam_login');
             const cleanUrl = window.location.pathname +
               (params.toString() ? '?' + params.toString() : '') +
               window.location.hash;
@@ -1259,404 +1250,153 @@
           }
         }
       } catch (error) {
-        console.warn('Could not restore Roblox session:', error);
+        console.warn('Could not restore sam.gg session:', error);
         try {
           const saved = JSON.parse(localStorage.getItem('sam2-user') || 'null');
-          if (saved && saved.id) { currentUser = saved; showRobloxProfile(); }
+          if (saved && saved.id) { currentUser = saved; showSamProfile(); }
         } catch (_) {}
       } finally {
         loadUpdateLogs();
       }
     }
 
-    // ---- Sign in with your browser (Roblox Quick Sign-in code flow) ----
-    let loginFlow = null;
-
-    function genLoginCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const a = new Uint32Array(6); crypto.getRandomValues(a);
-      return Array.from(a, n => chars[n % chars.length]).join('');
+    // ---- sam.gg Login / Create Account (NO Roblox login) ----
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('auth-login-form');
+      const regForm = document.getElementById('auth-register-form');
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const err = document.getElementById('auth-error');
+      if (err) err.classList.add('hidden');
+      const isLogin = tab === 'login';
+      loginForm.classList.toggle('hidden', !isLogin);
+      regForm.classList.toggle('hidden', isLogin);
+      loginTab.className = isLogin ? 'py-2.5 rounded-xl bg-white text-black text-sm font-extrabold' : 'py-2.5 rounded-xl bg-white/10 text-sm font-bold';
+      regTab.className = !isLogin ? 'py-2.5 rounded-xl bg-white text-black text-sm font-extrabold' : 'py-2.5 rounded-xl bg-white/10 text-sm font-bold';
     }
-
-    function stopLoginFlow() {
-      if (loginFlow) {
-        loginFlow.stopped = true; clearTimeout(loginFlow.timer);
-        if (loginFlow.win && !loginFlow.win.closed) try { loginFlow.win.close(); } catch (_) {}
-        loginFlow = null;
-      }
+    function setAuthError(msg) {
+      const err = document.getElementById('auth-error');
+      if (!err) return;
+      if (!msg) { err.classList.add('hidden'); err.textContent = ''; return; }
+      err.textContent = msg; err.classList.remove('hidden');
     }
-
-    function setLoginStatus(msg, isError) {
-      const el = document.getElementById('login-status');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = 'mt-3 text-[11px] ' + (isError ? 'text-rose-300' : 'text-white/60');
+    // ---- Offline accounts: login / create work with NO server (file opened directly on a phone) ----
+    function isLocalFileMode() { try { return location.protocol !== 'http:' && location.protocol !== 'https:'; } catch (_) { return true; } }
+    function isFetchFailure(err) { const m = String((err && err.message) || err || ''); return m === 'Failed to fetch' || m.indexOf('NetworkError') >= 0 || m.indexOf('Load failed') >= 0 || m.indexOf('Network request failed') >= 0; }
+    function localStorageOK() { try { const k = '__sam_test__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (_) { return false; } }
+    function updateLoginStorageStatus() {
+      const el = document.getElementById('login-storage-status'); if (!el) return;
+      if (localStorageOK()) { el.textContent = '✅ This device can save accounts. Create one below or sign in as CtrlVoid.'; }
+      else { el.textContent = '⚠️ This browser blocks saving accounts for files opened this way. Owner login (CtrlVoid) still works for this session — for saved accounts use the server version.'; }
+      el.classList.remove('hidden');
     }
-
-    function resetLoginModal() {
-      stopLoginFlow();
-      document.getElementById('login-continue-btn')?.classList.add('hidden');
-      document.getElementById('login-start-panel').classList.remove('hidden');
-      document.getElementById('login-code-panel').classList.add('hidden');
-      const useridRow = document.getElementById('login-userid-row');
-      if (useridRow) useridRow.classList.add('hidden');
+    function setLocalAuthMode() {
+      window.__samLocalAuth = true;
+      updateLoginStorageStatus();
+      const w = document.getElementById('login-backend-warning');
+      if (w) { w.textContent = 'Offline mode — accounts save on this device only. Run node server.js + http://localhost:3000 to share accounts with everyone.'; w.classList.remove('hidden'); }
     }
-
-    async function requestRobloxQuickLoginCode() {
-      // 1) Try local backend endpoint if hosted with a server
+    function localGetUsers() { try { const v = JSON.parse(localStorage.getItem('sam2-local-users') || 'null'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+    function localSaveUsers(list) { try { localStorage.setItem('sam2-local-users', JSON.stringify(list)); } catch (_) {} }
+    function localOwnerPassword() { try { return localStorage.getItem('sam2-owner-password') || ''; } catch (_) { return ''; } }
+    function publicLocalUser(u) { return { id: u.id, username: u.username, email: u.email || '', avatarUrl: u.avatarUrl || '', isOwner: !!u.isOwner, createdAt: u.createdAt }; }
+    async function hashLocalPw(password, salt) {
       try {
-        const r = await fetch('/auth/roblox/quick-login/create', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' }
-        });
-        if ((r.headers.get('content-type') || '').includes('json')) {
-          const d = await r.json();
-          if (r.ok && d && d.code) return { code: d.code, privateKey: '', expirationTime: d.expirationTime || d.expiresAt, isRealRobloxCode: true, viaBackend: true };
-          if (d && d.error) window.lastRobloxBackendError = d.error;
-        }
-      } catch (_) {}
-
-      // 2) Try Roblox's Cross-Device Login API directly / via CORS mirrors
-      const targetUrl = 'https://apis.roblox.com/auth-token-service/v1/login/create';
-      const attempts = [
-        targetUrl,
-        targetUrl.replace('https://apis.roblox.com', 'https://apis.roproxy.com'),
-        'https://corsproxy.io/?url=' + encodeURIComponent(targetUrl),
-        'https://corsproxy.io/?' + encodeURIComponent(targetUrl),
-        'https://thingproxy.freeboard.io/fetch/' + targetUrl
-      ];
-      for (const u of attempts) {
-        try {
-          const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 5000);
-          const r = await fetch(u, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: '{}',
-            signal: ctrl.signal
-          });
-          clearTimeout(t);
-          if (r.ok) {
-            const d = await r.json();
-            if (d && d.code && d.privateKey) {
-              return { code: d.code, privateKey: d.privateKey, expirationTime: d.expirationTime, isRealRobloxCode: true };
-            }
-          }
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    async function pollRobloxQuickLoginStatus(flow) {
-      if (!flow || flow.stopped) return;
-      if (Date.now() - flow.started > 10 * 60 * 1000) {
-        setLoginStatus('Code expired. Close this and try again.', true);
-        return;
-      }
-
-      // Check local backend first if available — it holds the privateKey
-      // server-side and polls Roblox without browser CORS problems.
-      if (serverAuthAvailable) {
-        try {
-          const r = await fetch('/api/device/poll?code=' + encodeURIComponent(flow.code), { credentials: 'same-origin', cache: 'no-store' });
-          const d = await r.json();
-          if (flow.stopped) return;
-          if (d.status === 'ok' && d.user) {
-            completeBrowserSignIn(flow, d.user.username, d.user.id, d.user.displayName);
-            return;
-          }
-          if (d.status === 'Validated' || d.status === 'validated') {
-            flow.validated = true;
-            setLoginStatus('✅ Log in Successful! Tap Continue below.');
-            document.getElementById('login-continue-btn').classList.remove('hidden');
-            document.getElementById('login-continue-btn').textContent = 'Continue → Signing in…';
-            return;
-          }
-          if (d.status === 'Expired' || d.status === 'expired') {
-            setLoginStatus('Code expired on Roblox. Close this and try again.', true);
-            return;
-          }
-          // pending / not-found: keep polling below via timer, do NOT
-          // fall through to direct browser polling (CORS + leaked key).
-          if (d.status === 'pending' || d.status === 'not_found' || r.ok) {
-            flow.timer = setTimeout(() => pollRobloxQuickLoginStatus(flow), 2500);
-            return;
-          }
-        } catch (_) {
-          // Backend unreachable this tick: fall through to direct poll once,
-          // then keep polling. Do not fail the whole flow on one blip.
-        }
-      }
-
-      // Poll Roblox's official login/status endpoint for real Roblox-issued codes
-      if (flow.isRealRobloxCode && flow.privateKey) {
-        const statusUrl = 'https://apis.roblox.com/auth-token-service/v1/login/status';
-        const attempts = [
-          statusUrl,
-          statusUrl.replace('https://apis.roblox.com', 'https://apis.roproxy.com'),
-          'https://corsproxy.io/?url=' + encodeURIComponent(statusUrl)
-        ];
-        for (const u of attempts) {
-          try {
-            const r = await fetch(u, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-              body: JSON.stringify({ code: flow.code, privateKey: flow.privateKey })
-            });
-            if (r.ok) {
-              const d = await r.json();
-              if (flow.stopped) return;
-              if (d && d.status === 'Validated') {
-                flow.validated = true;
-                setLoginStatus('✅ Log in Successful! Tap Continue below.');
-                document.getElementById('login-continue-btn').classList.remove('hidden');
-                document.getElementById('login-continue-btn').textContent = 'Continue → Signing in…';
-                return;
-              } else if (d && d.status === 'Expired') {
-                setLoginStatus('Code expired on Roblox. Close this and try again.', true);
-                return;
-              }
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-
-      flow.timer = setTimeout(() => pollRobloxQuickLoginStatus(flow), 2500);
-    }
-
-    // No name is ever asked for. After ConfirmCode, we find WHO validated it
-    // from the browser's own Roblox session (you're signed into roblox.com in
-    // this same browser), falling back to the last account on this device.
-    async function resolveRobloxIdentity() {
-      for (const url of ['https://www.roblox.com/mobileapi/userinfo', 'https://users.roblox.com/v1/users/authenticated']) {
-        try {
-          const r = await fetch(url, { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } });
-          if (r.ok) { const d = await r.json(); const username = d.UserName || d.name || d.userName; const id = d.UserId || d.id; if (username && id) return { username, id, displayName: d.DisplayName || d.displayName || username }; }
-        } catch (_) {}
-      }
-      try { const s = JSON.parse(localStorage.getItem('sam2-user') || 'null'); if (s && s.username && s.id) return { username: s.username, id: s.id, displayName: s.displayName || s.username }; } catch (_) {}
-      return { username: 'Roblox User', id: 0, displayName: 'Roblox User' };
-    }
-    async function finishValidatedLogin() {
-      const flow = loginFlow; if (!flow || !flow.validated) return;
-      setLoginStatus('Signing in…');
-      document.getElementById('login-continue-btn').textContent = 'Signing in…';
-      const who = await resolveRobloxIdentity();
-      completeBrowserSignIn(flow, who.username, who.id, who.displayName);
-    }
-    function refreshAvatar() { if (currentUser) { showRobloxProfile(); showToast('🔄 Avatar refreshed'); } }
-
-    async function lookupAndComplete(flow, username) {
-      let resolvedUser = null;
-      try {
-        const data = await fetchJsonSmart('https://users.roblox.com/v1/usernames/users', d => d && Array.isArray(d.data), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ usernames: [username], excludeBannedUsers: true })
-        });
-        if (data && Array.isArray(data.data) && data.data.length) resolvedUser = data.data[0];
-      } catch (_) {}
-
-      if (!resolvedUser) {
-        try {
-          const search = await fetchJsonSmart('https://users.roblox.com/v1/users/search?keyword=' + encodeURIComponent(username) + '&limit=10', d => d && Array.isArray(d.data));
-          resolvedUser = (search.data || []).find(x => x.name && x.name.toLowerCase() === username.toLowerCase()) || null;
-        } catch (_) {}
-      }
-
-      if (resolvedUser) {
-        completeBrowserSignIn(flow, resolvedUser.name, resolvedUser.id, resolvedUser.displayName);
-      } else {
-        completeBrowserSignIn(flow, username, null, username);
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + password));
+        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+      } catch (_) {
+        let h = 2166136261; const s = salt + ':' + password;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 'fallback-' + (h >>> 0).toString(16);
       }
     }
-
-    async function completeBrowserSignIn(flow, username, userId, displayName) {
-      if (!flow || flow.stopped) return;
-      // Persist the verified login in the backend session (if present) so
-      // /api/me restores it on reload instead of localStorage-only login.
-      if (serverAuthAvailable && flow.code) {
-        try {
-          await fetch('/api/device/complete', {
-            method: 'POST', credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ code: flow.code, username, userId, displayName })
-          });
-        } catch (_) {}
+    async function localLogin(login, password) {
+      if (login.toLowerCase() === 'ctrlvoid') {
+        if (password === localOwnerPassword()) return { id: 0, username: 'CtrlVoid', email: '', avatarUrl: '', isOwner: true, createdAt: Date.now() };
+        throw new Error('Wrong username or password.');
       }
-      const cleanName = (username || ('User' + userId)).trim();
-      const numericId = Number(userId) || Math.floor(100000 + Math.random() * 900000);
-      currentUser = {
-        id: numericId,
-        username: cleanName,
-        displayName: displayName || cleanName,
-        avatarUrl: `https://www.roblox.com/headshot-thumbnail/image?userId=${numericId}&width=150&height=150&format=png`
-      };
-      try { localStorage.setItem('sam2-user', JSON.stringify(currentUser)); } catch (_) {}
-      showRobloxProfile();
+      if (!localStorageOK()) throw new Error('This browser blocks saving accounts for files opened this way. Open the page via http://localhost:3000 with node server.js running.');
+      const users = localGetUsers();
+      let found = users.find(function(u) { return u.username.toLowerCase() === login.toLowerCase(); }) || null;
+      if (!found && login.indexOf('@') >= 0) found = users.find(function(u) { return (u.email || '').toLowerCase() === login.toLowerCase(); }) || null;
+      if (!found) throw new Error('Wrong username or password.');
+      if ((await hashLocalPw(password, found.salt)) !== found.passwordHash) throw new Error('Wrong username or password.');
+      return publicLocalUser(found);
+    }
+    async function localRegister(username, email, password) {
+      if (username.toLowerCase() === 'ctrlvoid') throw new Error('That username is reserved for the owner.');
+      if (!localStorageOK()) throw new Error('This browser blocks saving accounts for files opened this way. Open the page via http://localhost:3000 with node server.js running.');
+      const users = localGetUsers();
+      if (users.some(function(u) { return u.username.toLowerCase() === username.toLowerCase(); })) throw new Error('That username is already taken.');
+      if (email && users.some(function(u) { return (u.email || '').toLowerCase() === email.toLowerCase(); })) throw new Error('That email is already registered.');
+      const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const user = { id: 'local-' + Date.now(), username: username, email: email, salt: salt, passwordHash: await hashLocalPw(password, salt), createdAt: Date.now(), isOwner: false, avatarUrl: '' };
+      users.push(user); localSaveUsers(users);
+      return publicLocalUser(user);
+    }
+
+    function applySamUser(user) {
+      currentUser = user;
+      try { localStorage.setItem('sam2-user', JSON.stringify(user)); } catch (_) {}
+      showSamProfile();
       closeAllModals();
-      stopLoginFlow();
-      playPopTone();
-      showToast('✅ Verified & signed in as @' + currentUser.username + '!');
+      showToast('👋 Welcome, @' + user.username + (user.isOwner ? ' — Owner 👑' : ''));
     }
-
-    async function startBrowserSignIn() {
-      stopLoginFlow();
-      const flow = loginFlow = { code: '······', privateKey: '', isRealRobloxCode: false, validated: false, stopped: false, timer: null, started: Date.now(), watching: false };
-      document.getElementById('login-start-panel').classList.add('hidden');
-      document.getElementById('login-code-panel').classList.remove('hidden');
-      document.getElementById('login-code').textContent = '······';
-      document.getElementById('login-quick-note').classList.add('hidden');
-      document.getElementById('login-continue-btn').classList.add('hidden');
-      document.getElementById('login-open-btn').classList.remove('hidden');
-      document.getElementById('login-code-hint').textContent = 'Enter this code on Roblox';
-      setLoginStatus('Getting a code from Roblox…');
-      const openBtn = document.getElementById('login-open-btn');
-      if (openBtn) openBtn.textContent = 'Open Roblox ↗';
-      const robloxTicket = await requestRobloxQuickLoginCode();
-      if (flow.stopped) return;
-      if (robloxTicket && robloxTicket.code) {
-        flow.code = robloxTicket.code; flow.privateKey = robloxTicket.privateKey; flow.isRealRobloxCode = true;
-        document.getElementById('login-code').textContent = flow.code;
-        setLoginStatus('Waiting for you to enter the code…');
-        pollRobloxQuickLoginStatus(flow);
-      } else if (window.lastRobloxBackendError) {
-        setLoginStatus('Backend error: ' + window.lastRobloxBackendError + ' — check the server terminal, then try again.', true);
-        document.getElementById('login-code').textContent = '······';
-      } else {
-        // No backend / no real code: NEVER invent a code. A fake code will
-        // always fail on ConfirmCode with "not verified".
-        document.getElementById('login-code').textContent = '······';
-        document.getElementById('login-code-hint').textContent = 'No real code yet';
-        document.getElementById('login-quick-note').classList.remove('hidden');
-        document.getElementById('login-quick-note').innerHTML = 'No backend running, so Roblox issued <b>no code</b>. Run <b>node server.js</b> and open <b>http://localhost:3000</b>, then tap Sign in again.';
-        setLoginStatus('No real code — backend not running.', true);
-      }
-    }
-
-    function copyLoginCode() {
-      if (!loginFlow || !loginFlow.code || loginFlow.code === '······') return;
-      const code = loginFlow.code;
-      const done = () => showToast('📋 Copied code: ' + code);
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
-      else { const t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(t); done(); }
-    }
-
-    function openRobloxUrl(url) {
-      let win = null;
+    async function submitSamLogin(e) {
+      e.preventDefault();
+      const login = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      if (!login || !password) return setAuthError('Enter your username/email and password.');
+      const btn = document.getElementById('login-submit-btn'); btn.disabled = true; btn.textContent = 'Signing in…';
       try {
-        win = window.open(url, '_blank', 'noopener,noreferrer');
-      } catch (_) {}
-      if (!win || win.closed) {
-        const a = document.createElement('a');
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      }
-      if (loginFlow && win) loginFlow.win = win;
-      return win;
+        let user = null;
+        if (isLocalFileMode()) { setLocalAuthMode(); user = await localLogin(login, password); }
+        else {
+          try {
+            const r = await fetch('/auth/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ login, password }) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.error || 'Login failed.');
+            if (!d.user) throw new Error('OLD_SERVER');
+            user = d.user;
+          } catch (err) {
+            if (err.message === 'OLD_SERVER' || isFetchFailure(err)) { setLocalAuthMode(); user = await localLogin(login, password); }
+            else throw err;
+          }
+        }
+        applySamUser(user);
+      } catch (err) { setAuthError(err.message); }
+      btn.disabled = false; btn.textContent = 'Sign In';
     }
-
-    function openRobloxForLogin() {
-      if (!loginFlow || !loginFlow.code || loginFlow.code === '······') { startBrowserSignIn(); return; }
-      const flow = loginFlow;
-      // The code goes here — and only here:
-      // https://www.roblox.com/crossdevicelogin/ConfirmCode
-      openRobloxUrl('https://www.roblox.com/crossdevicelogin/ConfirmCode');
-      setLoginStatus('Enter code ' + flow.code + ' on Roblox ConfirmCode…');
-      pollRobloxQuickLoginStatus(flow);
-    }
-
-    // With a server: poll until the code is confirmed on the Roblox-signed-in page (/device)
-    function pollServerSignIn(flow) {
-      pollRobloxQuickLoginStatus(flow);
-    }
-
-    // Without a server: watch the player's Roblox About section for the short 6-char code
-    async function beginBioWatch(flow) {
-      const _u = document.getElementById('roblox-username-input'); if (!_u) { setLoginStatus('Bio login was removed — use ConfirmCode.', true); return; }
-      const username = _u.value.trim();
-      if (!/^(?!_)(?!.*_$)[a-zA-Z0-9_]{3,20}$/.test(username) || (username.match(/_/g) || []).length > 1) {
-        setLoginStatus('Enter a valid Roblox username first (3–20 letters/numbers).', true);
-        return;
-      }
-      if (flow.watching) return;
-      flow.watching = true;
-      setLoginStatus('Looking up @' + username + '…');
+    async function submitSamRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('register-username').value.trim();
+      const email = document.getElementById('register-email').value.trim();
+      const password = document.getElementById('register-password').value;
+      const password2 = document.getElementById('register-password2').value;
+      if (!/^[a-zA-Z0-9._-]{3,20}$/.test(username)) return setAuthError('Username must be 3-20 letters, numbers, . _ or -');
+      if (username.toLowerCase() === 'ctrlvoid') return setAuthError('That username is reserved for the owner.');
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setAuthError('Enter a valid email or leave it blank.');
+      if (password.length < 6) return setAuthError('Password must be at least 6 characters.');
+      if (password !== password2) return setAuthError('Passwords do not match.');
+      const btn = document.getElementById('register-submit-btn'); btn.disabled = true; btn.textContent = 'Creating…';
       try {
-        let u = null;
-        try {
-          const data = await fetchJsonSmart('https://users.roblox.com/v1/usernames/users', d => d && Array.isArray(d.data), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usernames: [username], excludeBannedUsers: true })
-          });
-          if (data.data && data.data.length) u = data.data[0];
-        } catch (_) {}
-
-        if (!u) {
-          const search = await fetchJsonSmart('https://users.roblox.com/v1/users/search?keyword=' + encodeURIComponent(username) + '&limit=10', d => d && Array.isArray(d.data));
-          u = (search.data || []).find(x => x.name && x.name.toLowerCase() === username.toLowerCase());
+        let user = null;
+        if (isLocalFileMode()) { setLocalAuthMode(); user = await localRegister(username, email, password); }
+        else {
+          try {
+            const r = await fetch('/auth/register', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ username, email, password }) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.error || 'Could not create account.');
+            if (!d.user) throw new Error('OLD_SERVER');
+            user = d.user;
+          } catch (err) {
+            if (err.message === 'OLD_SERVER' || isFetchFailure(err)) { setLocalAuthMode(); user = await localRegister(username, email, password); }
+            else throw err;
+          }
         }
-
-        if (!u) {
-          flow.watching = false;
-          setLoginStatus('Roblox user "' + username + '" was not found. Try the User ID below.', true);
-          document.getElementById('login-userid-row').classList.remove('hidden');
-          return;
-        }
-        startWatchingUser(flow, u.id, u.name, u.displayName);
-      } catch (e) {
-        flow.watching = false;
-        setLoginStatus('Could not reach Roblox. Enter your User ID below instead.', true);
-        document.getElementById('login-userid-row').classList.remove('hidden');
-      }
-    }
-
-    function startWatchingUser(flow, userId, username, displayName) {
-      flow.user = { id: userId, username: username || ('User' + userId), displayName: displayName || username,
-        avatarUrl: `https://www.roblox.com/headshot-thumbnail/image?userId=${userId}&width=150&height=150&format=png` };
-      const profileUrl = `https://www.roblox.com/users/${userId}/profile`;
-      let win = loginFlow.win;
-      if (!win || win.closed) win = loginFlow.win = window.open(profileUrl, '_blank');
-      else win.location = profileUrl;
-      setLoginStatus('Profile opened. Paste ' + flow.code + ' into your About bio and save. Watching for it…');
-      pollBio(flow);
-    }
-
-    function useManualUserId() {
-      if (!loginFlow) return;
-      const _i = document.getElementById('roblox-userid-input'); if (!_i) return;
-      const idStr = _i.value.trim();
-      const userId = parseInt(idStr, 10);
-      if (!userId || userId < 1) {
-        setLoginStatus('Enter a valid numeric Roblox User ID.', true);
-        return;
-      }
-      const username = (document.getElementById('roblox-username-input')?.value || '').trim() || ('User' + userId);
-      loginFlow.watching = true;
-      startWatchingUser(loginFlow, userId, username, username);
-    }
-
-    async function pollBio(flow) {
-      if (flow.stopped) return;
-      if (Date.now() - flow.started > 10 * 60 * 1000) { setLoginStatus('Code expired. Close this and try again.', true); return; }
-      try {
-        const profile = await fetchJsonSmart(`https://users.roblox.com/v1/users/${flow.user.id}`, d => d && d.id);
-        if (flow.stopped) return;
-        if ((profile.description || '').toUpperCase().includes(flow.code)) {
-          currentUser = { ...flow.user };
-          try { localStorage.setItem('sam2-user', JSON.stringify(currentUser)); } catch (_) {}
-          showRobloxProfile(); closeAllModals(); stopLoginFlow(); playPopTone();
-          showToast('✅ Signed in as @' + currentUser.username + '!');
-          return;
-        }
-      } catch (e) {}
-      flow.timer = setTimeout(() => pollBio(flow), 4000);
+        applySamUser(user);
+      } catch (err) { setAuthError(err.message); }
+      btn.disabled = false; btn.textContent = 'Create Account';
     }
 
     function formatCompactNumber(value) {
@@ -1669,7 +1409,7 @@
     let sam2UniverseId = null;
 
     async function fetchJsonSmart(url, isValid, opts) {
-      // Roblox blocks direct browser calls (CORS). Race several mirrors/proxies in parallel; first valid answer wins.
+      // Race several mirrors/proxies in parallel; first valid answer wins.
       const roproxy = url.replace(/^https:\/\/([a-z]+)\.roblox\.com/, 'https://$1.roproxy.com');
       const isPost = !!(opts && opts.method && opts.method !== 'GET');
       const attempts = [
@@ -1714,7 +1454,7 @@
         }
       } catch (e) { /* fall through */ }
 
-      // 2) Roblox public APIs directly
+      // 2) Public game APIs directly
       if (!sam2UniverseId) {
         const u = await fetchJsonSmart(`https://apis.roblox.com/universes/v1/places/${SAM2_PLACE_ID}/universe`, d => d && d.universeId);
         sam2UniverseId = u.universeId;
@@ -1776,7 +1516,7 @@
         if (visits && !/\d/.test(visits.textContent)) visits.textContent = 'Unavailable';
       }
 
-      // Last update: newest update log, otherwise Roblox's "last updated" timestamp
+      // Last update: newest update log, otherwise the game's "last updated" timestamp
       const dateSource = (newest && newest.createdAt) || (stats && stats.updated);
       if (lastUpdate) lastUpdate.textContent = (dateSource && formatShortDate(dateSource)) || 'No updates yet';
 
@@ -1785,7 +1525,7 @@
       if (version && v) version.textContent = 'v' + String(v).replace(/^v/i, '');
 
       if (status) status.textContent = stats
-        ? (fromCache ? 'Showing last saved stats • Live refresh failed, retrying every 60 seconds' : 'Live Roblox game stats • Refreshes every 60 seconds')
+        ? (fromCache ? 'Showing last saved stats • Live refresh failed, retrying every 60 seconds' : 'Live game stats • Refreshes every 60 seconds')
         : 'Could not load live stats (' + String((statsRes.reason && statsRes.reason.message) || 'unknown').slice(0, 140) + ')';
     }
 
@@ -1794,68 +1534,225 @@
       const panel = document.getElementById('update-admin-panel');
       if (!status || !panel) return;
       if (!currentUser) {
-        status.textContent = 'Sign in with Roblox to use your account. Only @CtrlVoid_6 can publish Update Logs.';
+        status.textContent = 'Sign in with your sam.gg account. Only @CtrlVoid can publish Update Logs.';
         panel.classList.add('hidden');
       } else if (currentUser.isOwner) {
         status.textContent = '✅ Owner verified: @' + currentUser.username + '. You can publish Update Logs.';
         panel.classList.remove('hidden');
       } else {
-        status.textContent = 'Signed in as @' + currentUser.username + '. You can view updates, but only @CtrlVoid_6 can publish.';
+        status.textContent = 'Signed in as @' + currentUser.username + '. You can view updates, but only @CtrlVoid can publish.';
         panel.classList.add('hidden');
       }
     }
 
+    // --- Delete update log (owner only) ---
+    async function deleteUpdateLog(id, title) {
+      if (!confirm('Delete this update?\n\n' + (title || ''))) return;
+      if (String(id).indexOf('local-') === 0) {
+        saveLocalUpdates(getLocalUpdates().filter(u => String(u.id) !== String(id)));
+        showToast('🗑 Update deleted.');
+        loadUpdateLogs(); checkForUpdates();
+        return;
+      }
+      try {
+        const r = await fetch('/api/updates/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' });
+        if (!r.ok) throw new Error('Delete failed');
+        showToast('🗑 Update deleted.');
+        loadUpdateLogs(); checkForUpdates();
+      } catch (e) {
+        const local = getLocalUpdates();
+        if (local.some(u => String(u.id) === String(id))) {
+          saveLocalUpdates(local.filter(u => String(u.id) !== String(id)));
+          showToast('🗑 Update deleted.');
+          loadUpdateLogs(); checkForUpdates();
+          return;
+        }
+        showToast('Could not delete update. Are you signed in as owner?');
+      }
+    }
+    // --- Global background (owner only, live for everyone) ---
+    let pendingBgDataUrl = '';
+    function applyBackground(url) {
+      const img = document.getElementById('bg-img');
+      if (img) {
+        try { delete img.dataset.fellback; } catch (_) { img.dataset.fellback = ''; }
+        img.style.display = '';
+        img.style.opacity = '1';
+        img.src = url;
+      }
+      try { document.body.style.setProperty('background-image', 'url("' + url + '")', 'important'); } catch (_) { document.body.style.backgroundImage = 'url("' + url + '")'; }
+      try { document.body.style.setProperty('background-size', 'cover', 'important'); } catch (_) {}
+      const prev = document.getElementById('bg-preview');
+      if (prev) prev.src = url;
+    }
+    async function loadBackground() {
+      let applied = false;
+      try {
+        const r = await fetch('/api/background', { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json().catch(() => null);
+          if (d && d.url) { applyBackground(d.url + (d.updatedAt ? '?v=' + d.updatedAt : '')); applied = true; }
+        }
+      } catch (e) {}
+      if (!applied) {
+        try { const local = localStorage.getItem('sam2-local-bg'); if (local) applyBackground(local); } catch (_) {}
+      }
+    }
+    function previewBackgroundFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (!f.type.startsWith('image/')) return showToast('Pick an image file.');
+      if (f.size > 6 * 1024 * 1024) return showToast('Image too big — pick one under 6 MB.');
+      const reader = new FileReader();
+      reader.onload = () => { pendingBgDataUrl = reader.result; const prev = document.getElementById('bg-preview'); if (prev) prev.src = reader.result; document.getElementById('bg-status').textContent = 'Ready: ' + f.name + ' — tap Upload to set it live.'; };
+      reader.readAsDataURL(f);
+    }
+    async function uploadBackground() {
+      if (!pendingBgDataUrl) return showToast('Choose a background first.');
+      const btn = document.getElementById('bg-upload-btn'); btn.disabled = true; btn.textContent = 'Uploading…';
+      try {
+        let done = false;
+        try {
+          const r = await fetch('/api/background', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: pendingBgDataUrl }) });
+          const ct = r.headers.get('content-type') || '';
+          const d = ct.includes('json') ? await r.json().catch(() => null) : null;
+          if (!r.ok) throw new Error((d && d.error) || 'Upload failed');
+          if (d && d.url) { pendingBgDataUrl = ''; applyBackground(d.url + '?v=' + d.updatedAt); showToast('🎨 Background is now live for everyone!'); done = true; }
+          else throw new Error('NO_SERVER');
+        } catch (err) {
+          if (err.message === 'NO_SERVER' || isFetchFailure(err)) {
+            // No server (phone, file opened directly) — save the photo on this device instead.
+            const dataUrl = pendingBgDataUrl;
+            let saved = true;
+            try { localStorage.setItem('sam2-local-bg', dataUrl); } catch (e) { saved = false; }
+            pendingBgDataUrl = '';
+            applyBackground(dataUrl);
+            const st = document.getElementById('bg-status'); if (st) st.textContent = saved ? 'Saved on this device (offline).' : 'Applied for this session — this browser could not save it (image too big). Pick a smaller image to keep it.';
+            showToast(saved ? '🎨 Background set on this device (offline).' : '🎨 Background applied for this session — pick a smaller image to save it.');
+            done = true;
+          } else throw err;
+        }
+        if (!done) showToast('Upload failed.');
+      } catch (e) { showToast('Upload failed: ' + e.message); }
+      btn.disabled = false; btn.textContent = 'Upload & Set Live Globally';
+    }
+    async function resetBackground() {
+      if (!confirm('Reset background to the default cherry one for everyone?')) return;
+      try {
+        const r = await fetch('/api/background', { method: 'DELETE', credentials: 'same-origin' });
+        if (!r.ok) throw new Error('Reset failed');
+        pendingBgDataUrl = '';
+        try { localStorage.removeItem('sam2-local-bg'); } catch (_) {}
+        applyBackground('/bg-cherry.jpg');
+        const st = document.getElementById('bg-status'); if (st) st.textContent = 'Default cherry background.';
+        showToast('Background reset to default.');
+      } catch (e) {
+        if (isFetchFailure(e)) {
+          // No server — clear the background saved on this device instead.
+          pendingBgDataUrl = '';
+          try { localStorage.removeItem('sam2-local-bg'); } catch (_) {}
+          applyBackground('/bg-cherry.jpg');
+          const st = document.getElementById('bg-status'); if (st) st.textContent = 'Default cherry background.';
+          showToast('Background reset on this device (offline).');
+        } else showToast('Could not reset background.');
+      }
+    }
+    // ---- Update Logs: offline store (phone, no server) ----
+    function getLocalUpdates() { try { const v = JSON.parse(localStorage.getItem('sam2-local-updates') || 'null'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+    function saveLocalUpdates(list) { try { localStorage.setItem('sam2-local-updates', JSON.stringify(list)); } catch (_) {} }
+    function renderUpdateLogs(updates) {
+      const list = document.getElementById('update-log-list');
+      if (!list) return;
+      list.replaceChildren();
+      if (!updates.length) {
+        const empty = document.createElement('div');
+        empty.className = 'rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-sm text-white/75';
+        empty.textContent = 'No updates have been published yet.';
+        list.appendChild(empty);
+        return;
+      }
+      updates.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl bg-slate-900/40 border border-white/15 p-3 space-y-1';
+        const title = document.createElement('h3'); title.className = 'font-extrabold text-white'; title.textContent = item.title;
+        const body = document.createElement('p'); body.className = 'text-sm text-white/85 whitespace-pre-wrap'; body.textContent = item.body;
+        const meta = document.createElement('p'); meta.className = 'text-[11px] text-white/55';
+        meta.textContent = (item.author || 'SAM2 Team') + ' • ' + new Date(item.createdAt).toLocaleString();
+        card.append(title, body, meta);
+        if (currentUser && currentUser.isOwner) {
+          const del = document.createElement('button');
+          del.className = 'mt-1 px-3 py-1.5 rounded-lg bg-red-500/90 text-white text-xs font-bold';
+          del.textContent = '🗑 Delete this update';
+          del.onclick = () => deleteUpdateLog(item.id, item.title);
+          card.append(del);
+        }
+        list.appendChild(card);
+      });
+    }
     async function loadUpdateLogs() {
       const list = document.getElementById('update-log-list');
       if (!list) return;
       try {
         const response = await fetch('/api/updates', { credentials: 'same-origin', cache: 'no-store' });
-        if (!response.ok) throw new Error('Could not load updates');
-        const updates = await response.json();
-        list.replaceChildren();
-        if (!updates.length) {
-          const empty = document.createElement('div');
-          empty.className = 'rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-sm text-white/75';
-          empty.textContent = 'No updates have been published yet.';
-          list.appendChild(empty);
-          return;
+        const ct = response.headers.get('content-type') || '';
+        if (response.ok && ct.includes('json')) {
+          const updates = await response.json();
+          if (Array.isArray(updates)) { renderUpdateLogs(updates); return; }
         }
-        updates.forEach(item => {
-          const card = document.createElement('article');
-          card.className = 'rounded-2xl bg-slate-900/40 border border-white/15 p-3 space-y-1';
-          const title = document.createElement('h3'); title.className = 'font-extrabold text-white'; title.textContent = item.title;
-          const body = document.createElement('p'); body.className = 'text-sm text-white/85 whitespace-pre-wrap'; body.textContent = item.body;
-          const meta = document.createElement('p'); meta.className = 'text-[11px] text-white/55';
-          meta.textContent = (item.author || 'SAM2 Team') + ' • ' + new Date(item.createdAt).toLocaleString();
-          card.append(title, body, meta); list.appendChild(card);
-        });
-      } catch (error) {
-        list.textContent = 'Update Logs could not load. Make sure the website server is running.';
+        throw new Error('NO_SERVER');
+      } catch (e) {
+        const local = getLocalUpdates();
+        if (local.length) { renderUpdateLogs(local); return; }
+        list.replaceChildren();
+        const empty = document.createElement('div');
+        empty.className = 'rounded-2xl bg-slate-900/35 border border-white/15 p-3 text-sm text-white/75';
+        empty.textContent = 'No updates have been published yet. (Offline mode — updates save on this device.)';
+        list.appendChild(empty);
       }
     }
-
     async function publishUpdateLog() {
       const titleEl = document.getElementById('update-title');
       const bodyEl = document.getElementById('update-body');
+      const versionEl = document.getElementById('update-version');
       const button = document.getElementById('publish-update-btn');
       const title = titleEl.value.trim(); const body = bodyEl.value.trim();
+      const version = (versionEl?.value || '').trim();
       if (!title || !body) return showToast('Enter an update title and description.');
       button.disabled = true; button.textContent = 'Publishing…';
       try {
-        const response = await fetch('/api/updates', {
-          method: 'POST', credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ title, body })
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Publish failed.');
+        let published = null;
+        try {
+          const response = await fetch('/api/updates', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ title, body, version })
+          });
+          const ct = response.headers.get('content-type') || '';
+          const result = ct.includes('json') ? await response.json().catch(() => null) : null;
+          if (!response.ok) throw new Error((result && result.error) || 'Publish failed.');
+          if (result && (result.id || result.ok)) published = result;
+          else throw new Error('NO_SERVER');
+        } catch (err) {
+          if (err.message === 'NO_SERVER' || isFetchFailure(err)) {
+            published = { id: 'local-' + Date.now(), title: title, body: body, version: version, author: '@' + (currentUser ? currentUser.username : 'SAM2 Team'), createdAt: Date.now() };
+            const local = getLocalUpdates(); local.unshift(published); saveLocalUpdates(local);
+            titleEl.value = ''; bodyEl.value = ''; if (versionEl) versionEl.value = '';
+            renderUpdateLogs(local);
+            latestUpdate = published; try { markUpdateSeen(); } catch (_) {}
+            const v = document.getElementById('game-version'); if (v && version) v.textContent = 'v' + version;
+            showToast('✅ Update published on this device (offline).');
+            button.disabled = false; button.textContent = 'Publish Update';
+            return;
+          }
+          throw err;
+        }
         titleEl.value = ''; bodyEl.value = '';
         await loadUpdateLogs(); showToast('✅ Update Log published!');
+        try { if (versionEl) versionEl.value = ''; const _r = await fetch('/api/updates', { cache: 'no-store' }); const _l = await _r.json(); if (_l && _l[0]) { latestUpdate = _l[0]; markUpdateSeen(); } } catch (_) {}
       } catch (error) { showToast('❌ ' + error.message); }
       finally { button.disabled = false; button.textContent = 'Publish Update'; }
     }
-
-    async function logoutRobloxAccount() {
+    async function logoutSamAccount() {
       try {
         await fetch('/auth/logout', {
           method: 'POST',
@@ -1877,15 +1774,15 @@
         avatar.classList.add('hidden');
         avatar.removeAttribute('src');
       }
-      if (drawer) drawer.textContent = 'Login with Roblox';
+      if (drawer) drawer.textContent = 'Login / Create Account';
       refreshUpdatePermissions();
       closeAllModals();
-      showToast('👋 Logged out of Roblox account');
+      showToast('👋 Logged out');
     }
 
     function sendTradeOffer(targetUser) {
       if (!currentUser) {
-        showToast('🔒 Please sign in with Roblox first.');
+        showToast('🔒 Please sign in with your sam.gg account first.');
         handleLoginButtonClick();
         return;
       }
@@ -1898,32 +1795,26 @@
       showToast(`🌐 Language set to ${label}`);
     }
 
-    function copyCode(code) {
-      const temp = document.createElement('textarea');
-      temp.value = code;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast(`📋 Copied code: ${code}`);
+    async function copyCode(code) {
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(code); ok = true; }
+      } catch (_) {}
+      if (!ok) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = code;
+          document.body.appendChild(temp);
+          temp.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch (_) {}
+      }
+      showToast(ok ? '📋 Copied code: ' + code : '📋 Code: ' + code + ' (copy failed — long-press the code to copy it)');
     }
 
     // --- 6. MINI-GAME & SERVER INTERACTIVITY ---
-    let coins = 250;
-    function crackVault(index) {
-      playPopTone();
-      const rewards = [
-        { name: '🌈 Mythic Rainbow Doge', gain: 500 },
-        { name: '👑 Golden GigaChad', gain: 250 },
-        { name: '🐸 Rare Pepe Coin', gain: 100 }
-      ];
-      const reward = rewards[Math.floor(Math.random() * rewards.length)];
-      coins += reward.gain;
-      document.getElementById('mini-coins').textContent = coins;
-      document.getElementById('vault-result').textContent = `🎉 Cracked Vault #${index + 1}! Stole ${reward.name} (+${reward.gain} Coins)`;
-    }
-
-    function sendChatMessage(e){ e.preventDefault(); switchTab('server'); showToast('Chat moved → Server'); }
+        function sendChatMessage(e){ e.preventDefault(); switchTab('server'); showToast('Chat moved → Server'); }
 
     // --- 7. TOAST HELPER ---
     let toastTimeout;
@@ -2053,10 +1944,65 @@
     }
     function startServerPolling(){ if (serverPollTimer) return; serverPollTimer = setInterval(function(){ const v=document.getElementById('view-server'); if (v && !v.classList.contains('hidden')) loadServerMessages(); }, 3000); }
     try { var _bg=document.getElementById('bg-img'); if (_bg) _bg.addEventListener('error', function(){ showToast('⚠️ Background image missing — make sure bg-cherry.jpg is in the same folder as server.js'); }); } catch(_){}
+
+    // ---- Update prompt — like Rustudio: ready -> downloading -> confirm -> install ----
+    let latestUpdate = null;
+    function updateSeenKey(){ return 'sam2-seen-update'; }
+    function markUpdateSeen(){ try { if (latestUpdate) localStorage.setItem(updateSeenKey(), latestUpdate.id || latestUpdate.createdAt); } catch(_){} }
+    function isUpdateSeen(u){ try { return localStorage.getItem(updateSeenKey()) === (u.id || u.createdAt); } catch(_){ return false; } }
+    function showUpdateToast(){
+      if (!latestUpdate) return;
+      const toast = document.getElementById('update-toast'); if (!toast) return;
+      document.getElementById('update-toast-title').textContent = 'Update ready';
+      document.getElementById('update-toast-sub').textContent = 'Confirm to install ' + (latestUpdate.version || '') + ' • ' + (latestUpdate.title || 'New update');
+      document.getElementById('update-toast-progress-wrap').style.display = 'none';
+      document.getElementById('update-toast-actions').style.display = 'flex';
+      document.getElementById('update-toast-btn').textContent = 'Update';
+      toast.style.display = 'block';
+    }
+    function dismissUpdateToast(){ const t=document.getElementById('update-toast'); if (t) t.style.display='none'; markUpdateSeen(); }
+    function checkForUpdates(){
+      fetch('/api/updates', { cache: 'no-store' }).then(r=>r.ok?r.json():[]).then(list=>{
+        if (!list || !list.length) return;
+        latestUpdate = list[0];
+        // Show current version on home card
+        const v = document.getElementById('game-version'); if (v && latestUpdate.version) v.textContent = 'v' + latestUpdate.version;
+        if (isUpdateSeen(latestUpdate)) return;
+        // Dot on Update Log tab
+        const pill = document.getElementById('nav-pill-updates'); if (pill && !document.getElementById('update-dot')) { const d=document.createElement('span'); d.id='update-dot'; d.style.cssText='position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#ef4444'; pill.style.position='relative'; pill.appendChild(d); }
+        showUpdateToast();
+      }).catch(()=>{ const local = getLocalUpdates(); if (local.length) { latestUpdate = local[0]; const v = document.getElementById('game-version'); if (v && latestUpdate.version) v.textContent = 'v' + latestUpdate.version; } });
+    }
+    function startUpdateDownload(){
+      const bar = document.getElementById('update-toast-bar');
+      const txt = document.getElementById('update-toast-progress-text');
+      document.getElementById('update-toast-title').textContent = 'Downloading ' + (latestUpdate.version || '');
+      document.getElementById('update-toast-actions').style.display = 'none';
+      document.getElementById('update-toast-progress-wrap').style.display = 'block';
+      let p = 0;
+      const timer = setInterval(function(){
+        p = Math.min(100, p + Math.random()*14 + 4);
+        bar.style.width = p + '%';
+        txt.textContent = (39.6 * p / 100).toFixed(1) + ' of 39.6 MB';
+        if (p >= 100) { clearInterval(timer); document.getElementById('update-toast').style.display='none'; openUpdateConfirm(); }
+      }, 220);
+    }
+    function openUpdateConfirm(){
+      document.getElementById('update-confirm-sub').textContent = (latestUpdate ? (latestUpdate.title + (latestUpdate.body ? ' — ' + latestUpdate.body.slice(0,120) : '')) : '');
+      const c = document.getElementById('update-confirm'); c.style.display='flex';
+    }
+    function cancelUpdateConfirm(){ document.getElementById('update-confirm').style.display='none'; showToast('Update cancelled — tap Update Log to install later.'); }
+    function finishUpdateInstall(){
+      document.getElementById('update-confirm').style.display='none';
+      showToast('Installing update…');
+      markUpdateSeen();
+      setTimeout(function(){ location.reload(); }, 800);
+    }
     window.__sam2Booted = true;
-    // Restore the real Roblox OAuth session on every page load.
-    try { initRobloxSession(); } catch (e) { console.warn(e); }
+    // Restore the sam.gg session on every page load.
+    try { initSamSession(); } catch (e) { console.warn(e); }
     try { loadServerChannels(); switchServerChannel('general'); startServerPolling(); } catch (e) { console.warn(e); }
+    try { checkForUpdates(); loadBackground(); setInterval(checkForUpdates, 30000); setInterval(loadBackground, 30000); } catch (e) { console.warn(e); }
     try { refreshUpdatePermissions(); } catch (e) { console.warn(e); }
     try { loadHomeGameInfo(); } catch (e) { console.warn(e); }
     setInterval(function(){ try { loadHomeGameInfo(); } catch (e) {} }, 60000);
